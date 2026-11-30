@@ -27,17 +27,25 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const v = validateChatRequest(body);
   if (!v.ok) return json(v.status, { error: v.error });
-  if (!process.env.GEMINI_API_KEY) return json(503, { error: 'indisponivel' });
+  if (!process.env.GEMINI_API_KEY) {
+    console.error('[chat] GEMINI_API_KEY ausente no ambiente');
+    return json(503, { error: 'indisponivel' });
+  }
 
   const iterator = streamAnswer(v.messages, SYSTEM)[Symbol.asyncIterator]();
   let first: IteratorResult<string>;
   try {
     first = await iterator.next();
-  } catch {
+  } catch (err) {
+    // Só no log do servidor; a mensagem de erro do Gemini não contém a chave.
+    console.error('[chat] gemini falhou:', (err as Error)?.message?.slice(0, 300));
     return json(503, { error: 'indisponivel' });
   }
   // Sem nenhum texto (bloqueio de segurança, tokens esgotados): trata como indisponível.
-  if (first.done) return json(503, { error: 'indisponivel' });
+  if (first.done) {
+    console.error('[chat] gemini sem texto na resposta');
+    return json(503, { error: 'indisponivel' });
+  }
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
