@@ -1,0 +1,76 @@
+---
+import { SITE } from '../../data/site';
+const withQuote = SITE.testimonials.filter((t) => 'quote' in t && t.quote);
+const rotate = withQuote.length > 1;
+---
+<section class="quotes" id="cases">
+  <div class="wrap">
+    <span class="eyebrow r">Cases</span>
+    <div class="qmark r" aria-hidden="true">“</div>
+    <div class:list={['qstage', { rotate }]} id="qstage">
+      {withQuote.map((t, i) => (
+        <figure class:list={['q', { on: i === 0 }]}>
+          <blockquote>{t.quote}</blockquote>
+          <figcaption><b>{t.name}</b> · {t.role}{'company' in t && t.company ? `, ${t.company}` : ''}</figcaption>
+        </figure>
+      ))}
+    </div>
+    {rotate && (
+      <div class="qnav" id="qnav">
+        {withQuote.map((t, i) => <button type="button" class:list={[{ on: i === 0 }]}>{'company' in t ? t.company : t.name}</button>)}
+      </div>
+    )}
+    <div class="leaders r">
+      <p>Líderes que passaram pela Planos</p>
+      <ul>
+        {SITE.testimonials.map((t) => <li><b>{t.name}</b><span>{t.role}{'company' in t && t.company ? ` · ${t.company}` : ''}</span></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quotes { padding: 140px 0; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); }
+  .qmark { font-family: var(--serif); font-size: 120px; line-height: .5; color: var(--acc); opacity: .8; margin-top: 40px; }
+  .qstage { position: relative; max-width: 960px; margin: 20px auto 0; }
+  .qstage.rotate { min-height: 230px; }
+  .q { margin: 0; }
+  .rotate .q { position: absolute; inset: 0; opacity: 0; transform: translateY(20px); transition: .8s cubic-bezier(.2,.8,.2,1); }
+  .rotate .q.on { opacity: 1; transform: none; }
+  blockquote { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 3vw, 40px); line-height: 1.3; letter-spacing: -.015em; }
+  figcaption { margin-top: 28px; color: var(--t2); font-size: 15px; }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  .qnav { display: flex; justify-content: center; gap: 28px; margin-top: 40px; flex-wrap: wrap; }
+  .qnav button { background: none; border: 0; color: var(--mute); font-size: 14px; cursor: pointer; padding: 10px 0; position: relative; font-family: var(--sans); }
+  .qnav button::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--acc); }
+  .qnav button.on { color: var(--ink); }
+  .qnav button.on::after { animation: prog 6s linear forwards; }
+  @keyframes prog { to { width: 100%; } }
+  .leaders { margin-top: 80px; border-top: 1px solid var(--line); padding-top: 40px; }
+  .leaders p { font-family: var(--serif); font-style: italic; color: var(--mute); font-size: 18px; margin: 0 0 26px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px 30px; text-align: left; }
+  li { border-left: 2px solid var(--acc); padding-left: 14px; }
+  li b { display: block; font-weight: 600; font-size: 15px; }
+  li span { color: var(--mute); font-size: 13px; line-height: 1.5; }
+  @media (max-width: 900px) { .quotes { padding: 90px 0; } .leaders { margin-top: 56px; } }
+</style>
+
+<script>
+  const stage = document.getElementById('qstage');
+  const nav = document.getElementById('qnav');
+  if (stage && nav) {
+    const qs = [...stage.querySelectorAll<HTMLElement>('.q')];
+    const bs = [...nav.querySelectorAll<HTMLButtonElement>('button')];
+    let idx = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = (i: number) => {
+      idx = i;
+      qs.forEach((q, k) => q.classList.toggle('on', k === i));
+      bs.forEach((b, k) => { b.classList.remove('on'); void b.offsetWidth; b.classList.toggle('on', k === i); });
+      clearTimeout(timer);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setTimeout(() => show((idx + 1) % qs.length), 6000);
+    };
+    bs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    show(0);
+  }
+</script>
