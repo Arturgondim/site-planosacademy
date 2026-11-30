@@ -1,0 +1,56 @@
+---
+import { SITE } from '../../data/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+const cards = [
+  { n: '01', title: 'Academia na sua Empresa', text: 'Uma universidade corporativa de liderança, com diagnóstico, trilhas e acompanhamento do time.', href: whatsappUrl(SITE.waMessages.academia), wa: true, video: SITE.videos.sol1 },
+  { n: '02', title: 'Jornada do Líder', text: 'Cerca de 20 horas para revelar o melhor líder que cada gestor pode ser.', href: '/jornada-do-lider', wa: false, video: SITE.videos.sol2 },
+  { n: '03', title: 'Seminários e programas', text: 'Encontros presenciais e online com consultores que já foram executivos.', href: whatsappUrl(SITE.waMessages.academia), wa: true, video: SITE.videos.sol3 },
+];
+---
+<section class="solutions" id="solucoes">
+  <div class="wrap sgrid">
+    <div class="sticky">
+      <span class="eyebrow">Soluções</span>
+      <h2 class="serif">Desenvolvimento sob medida para <i>a sua empresa</i>.</h2>
+      <p>Do diagnóstico ao acompanhamento: desenhamos a trilha certa para cada nível de liderança, presencial ou online, dentro da cultura da sua organização.</p>
+      <a class="btn btn-g" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Conversar com um consultor →</a>
+    </div>
+    <div class="scards">
+      {cards.map((c) => (
+        <a class="scard r" href={c.href} {...(c.wa ? { target: '_blank', rel: 'noopener', 'data-wa': 'menu' } : {})}>
+          <video data-bg autoplay muted loop playsinline preload="none" poster={c.video.poster} src={c.video.src} aria-hidden="true"></video>
+          <div class="in-c"><span class="num">{c.n}</span><h3>{c.title}</h3><p>{c.text}</p></div>
+          <span class="go" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .solutions { padding: 40px 0 140px; }
+  .sgrid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 70px; }
+  .sticky { position: sticky; top: 130px; align-self: start; }
+  h2 { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.1; margin: 22px 0; }
+  .sticky p { color: var(--t2); font-size: 17px; line-height: 1.7; max-width: 400px; margin-bottom: 30px; }
+  .scards { display: flex; flex-direction: column; gap: 26px; }
+  .scard { position: relative; height: 440px; border-radius: 26px; overflow: hidden; border: 1px solid #ffffff14; display: flex; align-items: flex-end; background: #151a18; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); filter: saturate(.8); }
+  .scard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0b0e0d10 0%, #0b0e0dcc 62%, #0b0e0df5 100%); }
+  .scard:hover video { transform: scale(1.12); }
+  .in-c { position: relative; z-index: 2; padding: 34px 100px 34px 34px; width: 100%; }
+  .num { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--acc); }
+  h3 { font-family: var(--serif); font-weight: 300; font-size: 36px; margin: 8px 0 10px; letter-spacing: -.02em; }
+  .in-c p { color: #c9d1c6; font-size: 16px; line-height: 1.6; margin: 0; max-width: 470px; }
+  .go { position: absolute; right: 30px; bottom: 34px; z-index: 2; width: 52px; height: 52px; border-radius: 50%; border: 1px solid #ffffff40; display: grid; place-items: center; font-size: 20px; transition: .35s; }
+  .scard:hover .go { background: var(--acc); color: #0d1a05; border-color: var(--acc); transform: rotate(-45deg); }
+  @media (max-width: 900px) {
+    .solutions { padding: 20px 0 90px; }
+    .sgrid { grid-template-columns: 1fr; gap: 36px; }
+    .sticky { position: static; }
+    .scard { height: 360px; border-radius: 20px; }
+    .in-c { padding: 24px 84px 24px 22px; }
+    h3 { font-size: 28px; }
+    .go { right: 20px; bottom: 24px; width: 46px; height: 46px; }
+  }
+</style>

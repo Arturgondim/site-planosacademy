@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+// TODO-CONTEUDO: revisão jurídica antes do lançamento oficial.
+---
+<Base title="Termos de uso | Planos Academy" description="Termos de uso do site da Planos Academy." navSolid>
+  <article class="doc wrap">
+    <span class="eyebrow">Regras do site</span>
+    <h1 class="serif">Termos de <i>uso</i></h1>
+    <p class="upd">Atualizados em 30 de novembro de 2026.</p>
+
+    <h2>Sobre o site</h2>
+    <p>Este site apresenta os programas da {SITE.name} ({SITE.legalName}, CNPJ {SITE.cnpj}). As informações podem mudar sem aviso. Condições comerciais valem conforme a proposta ou a página de compra.</p>
+
+    <h2>Assistente de IA</h2>
+    <p>O assistente responde de forma automática, com base em informações da Planos Academy, e pode errar. As respostas não substituem uma proposta formal. Para valores e condições, fale com um consultor pelo WhatsApp {SITE.whatsappDisplay}.</p>
+
+    <h2>Compras</h2>
+    <p>A compra da Jornada do Líder é feita na plataforma HeroSpark, sob os termos dela. A garantia de reembolso é de 7 dias após a compra, solicitada pelo WhatsApp.</p>
+
+    <h2>Propriedade intelectual</h2>
+    <p>Marcas, textos, imagens e materiais deste site pertencem à {SITE.name} ou a seus licenciadores e não podem ser copiados sem autorização.</p>
+
+    <h2>Privacidade</h2>
+    <p>O tratamento de dados está descrito na <a href="/privacidade">Política de privacidade</a>.</p>
+  </article>
+</Base>
+
+<style>
+  .doc { max-width: 820px; padding-top: 150px; padding-bottom: 110px; }
+  h1 { font-size: clamp(40px, 5vw, 64px); line-height: 1.05; margin: 18px 0 10px; }
+  .upd { color: var(--mute); font-size: 14px; margin: 0 0 40px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 44px 0 12px; }
+  p { color: var(--t2); font-size: 17px; line-height: 1.75; }
+  p a { color: var(--acc); text-decoration: underline; }
+  @media (max-width: 600px) { .doc { padding-top: 120px; } }
+</style>

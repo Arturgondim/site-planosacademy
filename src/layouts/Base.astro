@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import Nav from '../components/Nav.astro';
+import LegalLine from '../components/LegalLine.astro';
+import Floating from '../components/Floating.astro';
+import ChatPanel from '../components/ChatPanel.astro';
+
+interface Props { title: string; description: string; navSolid?: boolean }
+const { title, description, navSolid = false } = Astro.props;
+const noindex = import.meta.env.PUBLIC_NOINDEX !== 'false';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Planos Academy" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/img/logo-cor.png', Astro.site)} />
+    <meta name="theme-color" content="#0b0e0d" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&display=swap" />
+  </head>
+  <body>
+    <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+    <Nav solid={navSolid} />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <LegalLine />
+    <Floating />
+    <ChatPanel />
+    <Analytics />
+    <script>
+      import { initReveal } from '../scripts/reveal';
+      import { trackWhatsApp, type WaOrigem } from '../lib/track';
+      initReveal();
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-wa]');
+        if (a) trackWhatsApp(a.dataset.wa as WaOrigem);
+      });
+    </script>
+  </body>
+</html>

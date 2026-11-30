@@ -1,0 +1,85 @@
+---
+import { SITE } from '../../data/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+import AssistantIcon from '../AssistantIcon.astro';
+const chips = ['Como funciona a Academia?', 'Quanto custa?', 'É presencial ou online?', 'Quanto tempo dura?'];
+---
+<header class="hero">
+  <video data-bg autoplay muted loop playsinline preload="metadata" poster={SITE.videos.hero.poster} src={SITE.videos.hero.src} aria-hidden="true"></video>
+  <div class="c1">
+    <img class="hlogo fade" style="animation-delay:.05s" src="/img/logo-hero.png" alt="Planos Academy" width="226" height="84" />
+    <h1 class="serif split">Líderes não nascem prontos. <i>Eles são desenvolvidos.</i></h1>
+    <p class="lead fade">Programas de liderança presenciais e online que transformam gestores em líderes, com resultado medido no dia a dia da sua empresa.</p>
+    <div class="ctas fade" style="animation-delay:1.2s">
+      <a class="btn btn-p" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="topo">Quero uma Academia na minha empresa →</a>
+      <a class="btn btn-g" href="/jornada-do-lider">Conhecer a Jornada do Líder</a>
+    </div>
+    <div class="ask fade" style="animation-delay:1.5s">
+      <button type="button" class="row" data-open-chat aria-label="Perguntar ao assistente de IA">
+        <AssistantIcon size={32} icon={16} />
+        <span class="typed" id="typed" aria-hidden="true"></span>
+        <span class="go" aria-hidden="true">↑</span>
+      </button>
+      <div class="chips">
+        {chips.map((q) => <button type="button" data-open-chat data-q={q}>{q}</button>)}
+      </div>
+    </div>
+  </div>
+  <div class="scroll" aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 110px 0 90px; background: #0b0e0d center/cover; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, #0b0e0d99 0, #0b0e0ddd 70%); z-index: 1; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(transparent, var(--bg)); z-index: 2; }
+  .c1 { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; width: 100%; }
+  .hlogo { height: 84px; width: auto; margin-bottom: 30px; }
+  h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.05; margin: 0; max-width: 980px; }
+  .lead { font-size: 18px; color: #d3d9cf; max-width: 560px; line-height: 1.6; margin: 26px auto 34px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .ask { margin: 40px auto 0; text-align: left; width: 100%; max-width: 580px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 13px 13px 11px; backdrop-filter: blur(10px); }
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 0; cursor: text; font: inherit; text-align: left; }
+  .typed { flex: 1; color: #d3d9cf; font-size: 15px; min-height: 22px; }
+  .typed::after { content: "|"; color: var(--acc); animation: blink 1s infinite; }
+  .go { width: 34px; height: 34px; border-radius: 10px; background: var(--acc); color: #0d1a05; display: grid; place-items: center; font-weight: 800; }
+  .chips { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+  .chips button { font: inherit; font-size: 12px; color: #c3cbc0; background: none; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 6px 11px; cursor: pointer; }
+  .chips button:hover { border-color: var(--acc); color: #fff; }
+  .scroll { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); width: 26px; height: 42px; border: 2px solid #ffffff66; border-radius: 14px; z-index: 5; }
+  .scroll::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; background: #fff; border-radius: 2px; animation: sc 1.6s infinite; }
+  @keyframes sc { to { transform: translateY(14px); opacity: 0; } }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (max-width: 600px) {
+    .hero { padding: 96px 0 80px; }
+    .hlogo { height: 60px; margin-bottom: 22px; }
+    h1 { font-size: clamp(34px, 9.6vw, 44px); }
+    .lead { font-size: 16px; margin: 20px auto 26px; }
+    .ctas { flex-direction: column; width: 100%; }
+    .ctas .btn { width: 100%; padding: 14px 18px; }
+    .scroll { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .typed::after, .scroll::after { animation: none; } }
+</style>
+
+<script>
+  const qs = ['Como montar uma Academia de liderança na minha empresa?', 'Qual a diferença entre presencial e online?', 'A Jornada do Líder serve para gestores novos?'];
+  const el = document.getElementById('typed');
+  if (el) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = 'Pergunte ao nosso assistente…';
+    } else {
+      let qi = 0, ci = 0, del = false;
+      const type = () => {
+        const s = qs[qi];
+        el.textContent = s.slice(0, ci);
+        if (!del && ci < s.length) ci++;
+        else if (!del) { del = true; setTimeout(type, 1800); return; }
+        else if (ci > 0) ci--;
+        else { del = false; qi = (qi + 1) % qs.length; }
+        setTimeout(type, del ? 22 : 45);
+      };
+      type();
+    }
+  }
+</script>

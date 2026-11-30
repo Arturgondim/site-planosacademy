@@ -1,0 +1,17 @@
+---
+import { SITE } from '../data/site';
+---
+<div class="legal">
+  <span>© {SITE.year} {SITE.name} · {SITE.legalName} · CNPJ {SITE.cnpj}</span>
+  <span><a href="/privacidade">Política de privacidade</a> · <a href="/termos">Termos de uso</a></span>
+</div>
+
+<style>
+  .legal {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 26px 40px 30px; font-size: 12px; color: var(--mute);
+    border-top: 1px solid var(--line); max-width: 1280px; margin: 0 auto;
+  }
+  .legal a:hover { color: var(--acc); }
+  @media (max-width: 600px) { .legal { padding: 22px 22px 110px; flex-direction: column; } }
+</style>

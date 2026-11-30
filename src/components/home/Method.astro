@@ -1,0 +1,75 @@
+---
+const segs = [
+  { p: 70, o: 0, color: '#8dc63f' },
+  { p: 20, o: 70, color: '#3f5f9a' },
+  { p: 10, o: 90, color: '#c3cbc0' },
+];
+---
+<section class="method" id="metodo">
+  <div class="wrap mgrid">
+    <div>
+      <span class="eyebrow r">Metodologia</span>
+      <h2 class="serif r">Aprender <i>fazendo</i>.</h2>
+      <p class="lead r">A maior parte do desenvolvimento acontece no dia a dia. Por isso nossos programas seguem o modelo 70/20/10: prática real, troca com mentores e conteúdo na medida certa.</p>
+      <div class="legend r">
+        <div><b>70%</b><span>experiência prática com desafios reais do trabalho</span></div>
+        <div><b>20%</b><span>troca com mentores, pares e feedback</span></div>
+        <div><b>10%</b><span>conteúdo estruturado e formal</span></div>
+      </div>
+      <div class="thor r"><b>THOR</b> Tecnologia Humanista Orientada a Resultados</div>
+      <p class="sobre r" id="sobre">Desde 2005, no Brasil e no exterior, o Instituto Planos desenvolve líderes e equipes com consultores que têm experiência executiva.</p>
+    </div>
+    <div class="ring r" id="ring" role="img" aria-label="Modelo 70/20/10: 70% prática, 20% troca com mentores, 10% conteúdo formal">
+      <svg viewBox="0 0 300 300">
+        <circle cx="150" cy="150" r="120" stroke="#1d2421" />
+        {segs.map((s) => <circle class="seg" cx="150" cy="150" r="120" stroke={s.color} data-p={s.p} data-o={s.o} />)}
+      </svg>
+      <div class="center"><b>70<i>/</i>20<i>/</i>10</b><small>modelo de aprendizagem</small></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .method { padding: 140px 0; background: radial-gradient(ellipse at 75% 50%, #8dc63f12, transparent 55%); }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  h2 { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.1; margin: 22px 0; }
+  .lead { color: var(--t2); font-size: 17px; line-height: 1.7; }
+  .legend { margin-top: 34px; display: flex; flex-direction: column; gap: 18px; }
+  .legend div { display: grid; grid-template-columns: 90px 1fr; align-items: baseline; border-top: 1px solid var(--line); padding-top: 16px; }
+  .legend b { font-family: var(--serif); font-weight: 300; font-size: 34px; }
+  .legend span { color: var(--t2); font-size: 15px; }
+  .thor { margin-top: 28px; display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--t2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 99px; }
+  .thor b { color: var(--acc); letter-spacing: .1em; }
+  .sobre { color: var(--mute); font-size: 15px; line-height: 1.6; margin-top: 26px; scroll-margin-top: 120px; }
+  .ring { position: relative; width: 440px; height: 440px; max-width: 100%; margin: 0 auto; aspect-ratio: 1; }
+  svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  circle { fill: none; stroke-width: 26; transition: stroke-dashoffset 1.8s cubic-bezier(.2,.8,.2,1); }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .center b { font-family: var(--serif); font-weight: 300; font-size: 64px; letter-spacing: -.03em; }
+  .center b i { color: var(--acc); }
+  .center small { color: var(--mute); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; margin-top: 6px; }
+  @media (max-width: 900px) {
+    .method { padding: 80px 0; }
+    .mgrid { grid-template-columns: 1fr; gap: 50px; }
+    .ring { width: 300px; height: 300px; }
+    .center b { font-size: 44px; }
+  }
+</style>
+
+<script>
+  const ring = document.getElementById('ring');
+  if (ring) {
+    const C = 2 * Math.PI * 120;
+    const segs = [...ring.querySelectorAll<SVGCircleElement>('.seg')];
+    const instant = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    segs.forEach((c) => {
+      const p = Number(c.dataset.p) / 100;
+      const o = Number(c.dataset.o) / 100;
+      c.style.strokeDasharray = `${C * p - 3} ${C}`;
+      c.dataset.final = String(-C * o);
+      c.style.strokeDashoffset = instant ? String(-C * o) : String(C * p);
+    });
+    const draw = () => segs.forEach((c, i) => setTimeout(() => { c.style.strokeDashoffset = c.dataset.final!; }, 200 + i * 500));
+    if (!instant) ring.addEventListener('pa:reveal', draw, { once: true });
+  }
+</script>

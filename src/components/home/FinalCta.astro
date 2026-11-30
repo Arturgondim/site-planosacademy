@@ -1,0 +1,32 @@
+---
+import { SITE } from '../../data/site';
+import { whatsappUrl } from '../../lib/whatsapp';
+---
+<section class="final" id="contato">
+  <div class="wrap">
+    <span class="eyebrow r">Vamos conversar</span>
+    <h2 class="serif r">Sua empresa merece <i>líderes melhores</i>.</h2>
+    <p class="r">Conte o desafio do seu time. Um consultor responde pelo WhatsApp com uma proposta de Academia sob medida.</p>
+    <div class="btns r">
+      <a class="btn btn-p" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="chamada-final">Solicitar proposta pelo WhatsApp →</a>
+      <button class="btn btn-g" type="button" data-open-chat>Perguntar ao assistente</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final { padding: 170px 0 120px; text-align: center; position: relative; overflow: hidden; }
+  .final::before { content: ""; position: absolute; left: 50%; top: 55%; width: 1100px; height: 600px; max-width: 200vw; transform: translate(-50%, -50%); background: radial-gradient(ellipse, #8dc63f30, #13284d40 40%, transparent 70%); animation: glow 7s ease-in-out infinite; pointer-events: none; }
+  @keyframes glow { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: .7; } }
+  .wrap { position: relative; }
+  h2 { font-size: clamp(44px, 6vw, 92px); line-height: 1.02; margin: 26px auto; max-width: 1000px; }
+  p { color: var(--t2); font-size: 18px; max-width: 560px; margin: 0 auto 40px; line-height: 1.6; }
+  .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  @media (max-width: 600px) {
+    .final { padding: 100px 0 80px; }
+    h2 { font-size: clamp(36px, 10vw, 48px); }
+    .btns { flex-direction: column; }
+    .btns .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .final::before { animation: none; } }
+</style>
