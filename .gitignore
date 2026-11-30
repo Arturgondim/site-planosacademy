@@ -1,0 +1,10 @@
+.superpowers/
+node_modules/
+dist/
+.vercel/
+.astro/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
