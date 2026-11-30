@@ -1,0 +1,82 @@
+---
+import { SITE } from '../data/site';
+import { whatsappUrl } from '../lib/whatsapp';
+interface Props { solid?: boolean }
+const { solid = false } = Astro.props;
+const links = [
+  { href: '/#solucoes', label: 'Para empresas' },
+  { href: '/jornada-do-lider', label: 'Jornada do Líder' },
+  { href: '/#metodo', label: 'Metodologia' },
+  { href: '/#cases', label: 'Cases' },
+];
+---
+<nav id="nav" class:list={[{ s: solid }]} data-solid={solid ? 'true' : 'false'} aria-label="Principal">
+  <div class="bar">
+    <a href="/" class="nlogo" aria-label="Planos Academy — início"><img src="/img/logo-cor.png" alt="Planos Academy" width="124" height="46" /></a>
+    <div class="menu" id="nav-menu">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href={SITE.alunoUrl} target="_blank" rel="noopener">Área do aluno</a>
+      <a class="cta mcta" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Fale com um consultor</a>
+    </div>
+    <a class="cta dcta" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Fale com um consultor</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<style>
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; transition: background .35s, box-shadow .35s; }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 76px; max-width: 1280px; margin: 0 auto; padding: 0 40px; gap: 20px; }
+  .menu { display: flex; gap: 30px; font-size: 15px; font-weight: 500; color: #fff; align-items: center; }
+  .menu a:hover { color: var(--acc); }
+  .nlogo { opacity: 0; transform: translateY(-6px); transition: .35s; pointer-events: none; }
+  .nlogo img { height: 44px; width: auto; display: block; }
+  .cta { background: var(--acc-d); color: #fff; padding: 10px 18px; border-radius: 99px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .menu a.cta:hover { color: #fff; }
+  .mcta { display: none; }
+  nav.s { background: #fff; box-shadow: 0 6px 24px #0000001a; }
+  nav.s .menu { color: var(--navy); }
+  nav.s .nlogo { opacity: 1; transform: none; pointer-events: auto; }
+  .burger { display: none; background: none; border: 0; width: 44px; height: 44px; cursor: pointer; position: relative; }
+  .burger span { position: absolute; left: 10px; right: 10px; height: 2px; background: #fff; transition: .3s; }
+  .burger span:first-child { top: 17px; } .burger span:last-child { top: 25px; }
+  nav.s .burger span { background: var(--navy); }
+  nav.open .burger span:first-child { top: 21px; transform: rotate(45deg); }
+  nav.open .burger span:last-child { top: 21px; transform: rotate(-45deg); }
+
+  @media (max-width: 900px) {
+    .bar { padding: 0 16px 0 22px; height: 68px; }
+    .nlogo img { height: 38px; }
+    .dcta { display: none; }
+    .burger { display: block; }
+    .menu {
+      position: fixed; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0;
+      background: #fff; color: var(--navy); padding: 8px 22px 22px; box-shadow: 0 20px 40px #0003;
+      transform: translateY(-8px); opacity: 0; pointer-events: none; transition: .25s;
+    }
+    .menu a { padding: 15px 0; border-bottom: 1px solid #e6ebe4; font-size: 16px; }
+    .mcta { display: block; text-align: center; margin-top: 16px; border-bottom: 0 !important; }
+    nav.open { background: #fff; }
+    nav.open .nlogo { opacity: 1; pointer-events: auto; transform: none; }
+    nav.open .burger span { background: var(--navy); }
+    nav.open .menu { opacity: 1; pointer-events: auto; transform: none; }
+  }
+</style>
+
+<script>
+  const nav = document.getElementById('nav')!;
+  const solid = nav.dataset.solid === 'true';
+  const burger = nav.querySelector<HTMLButtonElement>('.burger')!;
+  const onScroll = () => { if (!solid) nav.classList.toggle('s', scrollY > innerHeight * 0.75); };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const setOpen = (open: boolean) => {
+    nav.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  burger.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  nav.querySelectorAll('.menu a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+</script>
