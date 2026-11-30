@@ -1,0 +1,80 @@
+---
+import { SITE } from '../data/site';
+import { whatsappUrl } from '../lib/whatsapp';
+import AssistantIcon from './AssistantIcon.astro';
+---
+<div class="chat" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
+  <header class="head">
+    <AssistantIcon size={36} icon={18} />
+    <div><b id="chat-title">Assistente Planos</b><small><i></i>online agora</small></div>
+    <button class="close" type="button" aria-label="Fechar assistente">×</button>
+  </header>
+  <div class="list" id="chat-list" aria-live="polite">
+    <div class="msg model">Quer desenvolver os líderes da sua empresa? Me conte o desafio do seu time e eu explico como a Academia pode ajudar.</div>
+  </div>
+  <form class="form" id="chat-form">
+    <textarea id="chat-input" rows="1" maxlength="1000" placeholder="Escreva sua dúvida…" aria-label="Sua mensagem"></textarea>
+    <button class="send" type="submit" aria-label="Enviar">↑</button>
+  </form>
+  <a class="foot" href={whatsappUrl(SITE.waMessages.geral)} target="_blank" rel="noopener" data-wa="assistente">Falar com um consultor no WhatsApp</a>
+  <p class="disc">Respostas geradas por IA a partir de informações da Planos. <a href="/privacidade">Privacidade</a></p>
+</div>
+
+<template id="lead-template">
+  <div class="lead">
+    <p>Se quiser, deixe seus dados para o consultor já saber quem é você (tudo opcional):</p>
+    <label>Nome<input name="nome" autocomplete="name" maxlength="80" /></label>
+    <label>Empresa<input name="empresa" autocomplete="organization" maxlength="80" /></label>
+    <label>Nº de líderes<input name="lideres" inputmode="numeric" maxlength="10" /></label>
+    <a class="btn btn-p wa-go" target="_blank" rel="noopener" data-wa="assistente">Abrir WhatsApp</a>
+    <a class="skip" target="_blank" rel="noopener" data-wa="assistente">Pular e ir direto</a>
+  </div>
+</template>
+
+<style>
+  .chat {
+    position: fixed; right: 24px; bottom: 24px; z-index: 80; width: 380px; height: min(600px, calc(100vh - 48px));
+    display: flex; flex-direction: column; background: rgba(13,17,16,.97); backdrop-filter: blur(18px);
+    border: 1px solid rgba(141,198,63,.3); border-radius: 22px; box-shadow: 0 30px 80px #000a; overflow: hidden;
+  }
+  .chat[hidden] { display: none; }
+  .head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--line); }
+  .head b { font-size: 15px; display: block; }
+  .head small { font-size: 12px; color: #9aa69a; display: flex; align-items: center; gap: 6px; }
+  .head small i { width: 7px; height: 7px; border-radius: 50%; background: #8dc63f; box-shadow: 0 0 8px #8dc63f; }
+  .close { margin-left: auto; background: none; border: 0; color: #9aa69a; font-size: 26px; width: 40px; height: 40px; cursor: pointer; }
+  .close:hover { color: #fff; }
+  .list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .list :global(.msg) { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+  .list :global(.msg.model) { background: #182019; color: #dfe5db; border-bottom-left-radius: 5px; align-self: flex-start; }
+  .list :global(.msg.user) { background: var(--acc); color: #0d1a05; border-bottom-right-radius: 5px; align-self: flex-end; }
+  .list :global(.msg a) { color: var(--acc); text-decoration: underline; }
+  .list :global(.msg .btn) { color: #0d1a05; text-decoration: none; margin-top: 10px; padding: 10px 16px; font-size: 14px; }
+  .list :global(.typing i) { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #8dc63f; animation: bd 1s infinite; }
+  .list :global(.typing i:nth-child(2)) { animation-delay: .15s; } .list :global(.typing i:nth-child(3)) { animation-delay: .3s; }
+  @keyframes bd { 50% { transform: translateY(-4px); opacity: .5; } }
+  .list :global(.lead) { align-self: stretch; background: #121816; border: 1px solid rgba(141,198,63,.3); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .list :global(.lead p) { margin: 0; font-size: 13px; color: var(--t2); }
+  .list :global(.lead label) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); }
+  .list :global(.lead input) { font: inherit; font-size: 15px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 10px; padding: 9px 11px; }
+  .list :global(.lead input:focus) { border-color: var(--acc); outline: none; }
+  .list :global(.lead .btn) { margin-top: 4px; }
+  .list :global(.lead .skip) { text-align: center; font-size: 12px; color: var(--mute); text-decoration: underline; }
+  .form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  textarea { flex: 1; resize: none; font: inherit; font-size: 16px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 14px; padding: 10px 12px; max-height: 120px; }
+  textarea:focus { border-color: var(--acc); outline: none; }
+  textarea:disabled { opacity: .55; }
+  .send { width: 44px; border-radius: 12px; border: 0; background: var(--acc); color: #0d1a05; font-weight: 800; font-size: 18px; cursor: pointer; }
+  .send:disabled { opacity: .5; cursor: default; }
+  .foot { display: block; text-align: center; font-size: 13px; color: var(--acc); padding: 0 12px 4px; }
+  .disc { margin: 0; text-align: center; font-size: 11px; color: var(--mute); padding: 2px 12px 10px; }
+  .disc a { text-decoration: underline; }
+  @media (max-width: 600px) {
+    .chat { right: 0; bottom: 0; left: 0; top: 0; width: 100vw; height: 100dvh; border-radius: 0; border: 0; }
+  }
+</style>
+
+<script>
+  import { initChat } from '../scripts/chat';
+  initChat();
+</script>

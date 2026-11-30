@@ -4,6 +4,7 @@ import Analytics from '@vercel/analytics/astro';
 import Nav from '../components/Nav.astro';
 import LegalLine from '../components/LegalLine.astro';
 import Floating from '../components/Floating.astro';
+import ChatPanel from '../components/ChatPanel.astro';
 
 interface Props { title: string; description: string; navSolid?: boolean }
 const { title, description, navSolid = false } = Astro.props;
@@ -39,7 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <LegalLine />
     <Floating />
-    <div id="chat-panel" hidden></div>
+    <ChatPanel />
     <Analytics />
     <script>
       import { initReveal } from '../scripts/reveal';

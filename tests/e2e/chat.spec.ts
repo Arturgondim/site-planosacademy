@@ -1,0 +1,84 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const mockChat = (page: Page, handler: { status?: number; body?: string; delayMs?: number }) =>
+  page.route('**/api/chat', async (route) => {
+    if (handler.delayMs) await new Promise((r) => setTimeout(r, handler.delayMs));
+    const status = handler.status ?? 200;
+    await route.fulfill({
+      status,
+      contentType: status === 200 ? 'text/plain; charset=utf-8' : 'application/json',
+      body: handler.body ?? (status === 200 ? 'ok' : JSON.stringify({ error: 'x' })),
+    });
+  });
+
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Assistente Planos' });
+
+test.describe('assistente', () => {
+  test('sugestão abre o painel e mostra pergunta e resposta', async ({ page }) => {
+    await mockChat(page, { body: 'A Jornada custa 12x de R$ 146,10.' });
+    await page.goto('/');
+    await page.locator('.hero .chips').getByRole('button', { name: 'Quanto custa?' }).click();
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).locator('.msg.user').last()).toHaveText('Quanto custa?');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('146,10');
+  });
+
+  test('campo fica desabilitado enquanto a resposta chega', async ({ page }) => {
+    await mockChat(page, { body: 'Resposta lenta', delayMs: 1500 });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    await expect(input).toBeDisabled();
+    await expect(panel(page).locator('.msg.model').last()).toContainText('Resposta lenta');
+    await expect(input).toBeEnabled();
+  });
+
+  test('marcador abre o cartão de contato e monta a mensagem do WhatsApp', async ({ page }) => {
+    await mockChat(page, { body: 'Claro! Me diga seu nome, empresa e nº de líderes. [[WHATSAPP]]' });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Quero uma proposta');
+    await input.press('Enter');
+    await expect(panel(page).locator('.lead')).toBeVisible();
+    await expect(panel(page)).not.toContainText('[[WHATSAPP]]');
+    await panel(page).getByLabel('Nome').fill('José');
+    await panel(page).getByLabel('Empresa').fill('Ação & Cia');
+    await panel(page).getByLabel('Nº de líderes').fill('12');
+    const href = await panel(page).getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href');
+    expect(new URL(href!).searchParams.get('text')).toBe(
+      'Olá! Sou José, da Ação & Cia. Temos cerca de 12 líderes e gostaria de saber sobre a Academia.',
+    );
+  });
+
+  test('falha do servidor mostra alternativa pelo WhatsApp', async ({ page }) => {
+    await mockChat(page, { status: 503 });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('Não consegui responder agora');
+    await expect(panel(page).locator('.msg.model').last().locator('a[href^="https://wa.me/5571999633980"]')).toBeVisible();
+  });
+
+  test('limite de mensagens mostra aviso amigável', async ({ page }) => {
+    await mockChat(page, { status: 429 });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('Muitas mensagens em pouco tempo');
+  });
+
+  test('Esc fecha o painel', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toBeHidden();
+  });
+});

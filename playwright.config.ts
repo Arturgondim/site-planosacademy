@@ -7,10 +7,10 @@ export default defineConfig({
   retries: 1,
   use: { baseURL: 'http://localhost:4321' },
   webServer: {
-    command: 'npm run preview -- --port 4321 --force',
+    command: 'npx astro dev --port 4321',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 120_000,
   },
   projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
 });

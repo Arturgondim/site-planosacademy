@@ -1,0 +1,144 @@
+import { SITE } from '../data/site';
+import { buildLeadMessage, whatsappUrl } from '../lib/whatsapp';
+
+// Mesmo marcador definido no servidor (src/lib/chat/prompt.ts).
+const LEAD_MARKER = '[[WHATSAPP]]';
+const MAX_HISTORY = 20;
+
+type Msg = { role: 'user' | 'model'; text: string };
+
+export function initChat(): void {
+  const panel = document.getElementById('chat-panel');
+  const list = document.getElementById('chat-list');
+  const form = document.getElementById('chat-form') as HTMLFormElement | null;
+  const input = document.getElementById('chat-input') as HTMLTextAreaElement | null;
+  const tpl = document.getElementById('lead-template') as HTMLTemplateElement | null;
+  if (!panel || !list || !form || !input || !tpl) return;
+  const send = form.querySelector<HTMLButtonElement>('.send')!;
+
+  const history: Msg[] = [];
+  let busy = false;
+  let opener: HTMLElement | null = null;
+
+  const scrollDown = () => { list.scrollTop = list.scrollHeight; };
+
+  const bubble = (role: Msg['role'], text = '') => {
+    const el = document.createElement('div');
+    el.className = `msg ${role}`;
+    el.textContent = text;
+    list.append(el);
+    scrollDown();
+    return el;
+  };
+
+  const waButton = (label = 'Falar com um consultor') => {
+    const a = document.createElement('a');
+    a.className = 'btn btn-p';
+    a.href = whatsappUrl(SITE.waMessages.academia);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.dataset.wa = 'assistente';
+    a.textContent = label;
+    return a;
+  };
+
+  const showLead = () => {
+    const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const go = node.querySelector<HTMLAnchorElement>('.wa-go')!;
+    const skip = node.querySelector<HTMLAnchorElement>('.skip')!;
+    const read = (n: string) => node.querySelector<HTMLInputElement>(`input[name="${n}"]`)!.value;
+    const update = () => { go.href = whatsappUrl(buildLeadMessage({ nome: read('nome'), empresa: read('empresa'), lideres: read('lideres') })); };
+    skip.href = whatsappUrl(SITE.waMessages.academia);
+    node.addEventListener('input', update);
+    update();
+    list.append(node);
+    scrollDown();
+  };
+
+  const setBusy = (b: boolean) => {
+    busy = b;
+    input.disabled = b;
+    send.disabled = b;
+    if (!b) input.focus();
+  };
+
+  async function ask(text: string) {
+    const q = text.trim().slice(0, 1000);
+    if (!q || busy) return;
+    bubble('user', q);
+    history.push({ role: 'user', text: q });
+    setBusy(true);
+    const out = bubble('model');
+    out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span>';
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(-MAX_HISTORY) }),
+      });
+      if (res.status === 429) {
+        out.textContent = 'Muitas mensagens em pouco tempo. Tente de novo em alguns minutos ou fale com um consultor:';
+        out.append(document.createElement('br'), waButton());
+        history.pop();
+        return;
+      }
+      if (!res.ok || !res.body) throw new Error(String(res.status));
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        full += decoder.decode(value, { stream: true });
+        out.textContent = full.replace(LEAD_MARKER, '').replace(/\[\[?W?H?A?T?S?A?P?P?\]?$/, '').trimEnd();
+        scrollDown();
+      }
+      full += decoder.decode();
+      const wantsLead = full.includes(LEAD_MARKER);
+      const clean = full.split(LEAD_MARKER).join('').trim();
+      out.textContent = clean || 'Posso te ajudar com mais alguma coisa?';
+      history.push({ role: 'model', text: clean || '…' });
+      if (wantsLead) showLead();
+    } catch {
+      out.textContent = 'Não consegui responder agora. Fale direto com um consultor:';
+      out.append(document.createElement('br'), waButton());
+      history.pop();
+    } finally {
+      setBusy(false);
+      scrollDown();
+    }
+  }
+
+  const open = (question?: string) => {
+    panel.hidden = false;
+    document.dispatchEvent(new CustomEvent('pa:chat-open'));
+    if (question) ask(question);
+    else input.focus();
+  };
+  const close = () => {
+    panel.hidden = true;
+    opener?.focus();
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-open-chat]');
+    if (!t) return;
+    e.preventDefault();
+    opener = t;
+    open(t.dataset.q);
+  });
+  panel.querySelector('.close')!.addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = input.value;
+    input.value = '';
+    ask(v);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+}
