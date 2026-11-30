@@ -27,6 +27,14 @@ describe('validateChatRequest', () => {
     expect(validateChatRequest({ messages: [{ role: 'system', text: 'x' }] })).toMatchObject({ ok: false });
     expect(validateChatRequest({ messages: [user('   ')] })).toMatchObject({ ok: false });
   });
+  test("accepts long model turns (truncated) while still limiting the visitor", () => {
+    const long = "a".repeat(1500);
+    const r = validateChatRequest({ messages: [user("oi"), { role: "model", text: long }, user("e agora?")] });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.messages[1].text.length).toBe(1500);
+    const huge = validateChatRequest({ messages: [user("oi"), { role: "model", text: "b".repeat(5000) }, user("ok")] });
+    expect(huge.ok && huge.messages[1].text.length).toBe(2000);
+  });
   test('accepts a single user message and trims it', () => {
     expect(validateChatRequest({ messages: [user('  Quanto custa?  ')] })).toEqual({ ok: true, messages: [{ role: 'user', text: 'Quanto custa?' }] });
   });
@@ -81,6 +89,12 @@ describe('POST /api/chat', () => {
     const res = await call({ messages: [user('oi')] }, '10.0.0.2');
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'indisponivel' });
+  });
+
+  test('returns 503 when Gemini returns no text at all', async () => {
+    vi.mocked(streamAnswer).mockImplementation(async function* () { /* nada */ });
+    const res = await call({ messages: [user('oi')] }, '10.0.0.6');
+    expect(res.status).toBe(503);
   });
 
   test('returns 503 when the API key is missing', async () => {

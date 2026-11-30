@@ -36,6 +36,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   } catch {
     return json(503, { error: 'indisponivel' });
   }
+  // Sem nenhum texto (bloqueio de segurança, tokens esgotados): trata como indisponível.
+  if (first.done) return json(503, { error: 'indisponivel' });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

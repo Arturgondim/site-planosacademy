@@ -4,6 +4,7 @@ import { buildLeadMessage, whatsappUrl } from '../lib/whatsapp';
 // Mesmo marcador definido no servidor (src/lib/chat/prompt.ts).
 const LEAD_MARKER = '[[WHATSAPP]]';
 const MAX_HISTORY = 20;
+const MAX_MODEL_CHARS = 2000; // mesmo limite do servidor (src/lib/chat/validate.ts)
 
 type Msg = { role: 'user' | 'model'; text: string };
 
@@ -98,8 +99,9 @@ export function initChat(): void {
       full += decoder.decode();
       const wantsLead = full.includes(LEAD_MARKER);
       const clean = full.split(LEAD_MARKER).join('').trim();
-      out.textContent = clean || 'Posso te ajudar com mais alguma coisa?';
-      history.push({ role: 'model', text: clean || '…' });
+      if (!clean) throw new Error('resposta vazia');
+      out.textContent = clean;
+      history.push({ role: 'model', text: clean.slice(0, MAX_MODEL_CHARS) });
       if (wantsLead) showLead();
     } catch {
       out.textContent = 'Não consegui responder agora. Fale direto com um consultor:';

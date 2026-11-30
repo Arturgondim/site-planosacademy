@@ -64,6 +64,37 @@ test.describe('assistente', () => {
     await expect(panel(page).locator('.msg.model').last().locator('a[href^="https://wa.me/5571999633980"]')).toBeVisible();
   });
 
+  test('resposta vazia mostra alternativa pelo WhatsApp, não uma falsa resposta', async ({ page }) => {
+    await mockChat(page, { body: '' });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    const last = panel(page).locator('.msg.model').last();
+    await expect(last).toContainText('Não consegui responder agora');
+    await expect(last.locator('a[href^="https://wa.me/5571999633980"]')).toBeVisible();
+  });
+
+  test('resposta longa (>1000) não quebra a pergunta seguinte', async ({ page }) => {
+    const bodies: string[] = [];
+    await page.route('**/api/chat', async (route) => {
+      bodies.push(route.request().postData() ?? '');
+      await route.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'x'.repeat(2500) });
+    });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Primeira');
+    await input.press('Enter');
+    await expect(input).toBeEnabled();
+    await input.fill('Segunda');
+    await input.press('Enter');
+    await expect.poll(() => bodies.length).toBe(2);
+    const sent = JSON.parse(bodies[1]).messages as { role: string; text: string }[];
+    expect(sent.every((m) => m.role === 'user' ? m.text.length <= 1000 : m.text.length <= 2000)).toBe(true);
+  });
+
   test('limite de mensagens mostra aviso amigável', async ({ page }) => {
     await mockChat(page, { status: 429 });
     await page.goto('/');
