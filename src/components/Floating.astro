@@ -55,7 +55,9 @@ import AssistantIcon from './AssistantIcon.astro';
   .cq button:hover { background: #8dc63f; color: #0d1a05; }
   @media (max-width: 600px) {
     .float { right: 14px; bottom: 14px; }
-    .chatcard { width: calc(100vw - 28px); }
+    .chatcard { width: calc(100vw - 90px); padding: 12px 34px 12px 12px; }
+    .cmsg { margin: 8px 0 0; font-size: 13px; }
+    .cq { display: none; }
     .fab { width: 52px; height: 52px; }
   }
   @media (prefers-reduced-motion: reduce) { .chatcard { animation: none; } .dots i { animation: none; } }
@@ -65,13 +67,26 @@ import AssistantIcon from './AssistantIcon.astro';
   const KEY = 'pa-welcome-closed';
   const card = document.getElementById('welcome-card')!;
   const closed = (() => { try { return sessionStorage.getItem(KEY) === '1'; } catch { return false; } })();
-  if (!closed) {
+  const show = () => {
     card.hidden = false;
     setTimeout(() => {
       card.querySelector('.dots')?.remove();
       const t = card.querySelector<HTMLElement>('.ctext');
       if (t) t.hidden = false;
     }, 3800);
+  };
+  if (!closed) {
+    // No celular o cartão cobriria os botões do topo: só aparece depois que a pessoa rola além dele.
+    if (matchMedia('(max-width: 600px)').matches) {
+      const onScroll = () => {
+        if (scrollY < innerHeight * 0.9) return;
+        removeEventListener('scroll', onScroll);
+        show();
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+    } else {
+      show();
+    }
   }
   const close = () => {
     card.hidden = true;
