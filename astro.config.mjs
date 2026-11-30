@@ -5,6 +5,7 @@ import vercel from '@astrojs/vercel';
 export default defineConfig({
   site: 'https://planos-academy.vercel.app',
   output: 'static',
+  devToolbar: { enabled: false },
   adapter: vercel(),
   redirects: {
     '/paraempresas': '/',
