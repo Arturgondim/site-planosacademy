@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 30_000,
   use: { baseURL: 'http://localhost:4321' },
   webServer: {
-    command: 'npm run preview -- --port 4321',
+    command: 'npm run preview -- --port 4321 --force',
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
