@@ -18,6 +18,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || 'anon';
   if (!limiter.hit(ip)) return json(429, { error: 'limite' });
 
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (declared > MAX_BODY) return json(413, { error: 'grande demais' });
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json(413, { error: 'grande demais' });
   let body: unknown;

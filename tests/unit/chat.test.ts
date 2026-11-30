@@ -95,6 +95,18 @@ describe('POST /api/chat', () => {
     expect((await call(null, '10.0.0.4', 'x'.repeat(33_000))).status).toBe(413);
   });
 
+  test('rejects a declared oversized body with 413 before reading it', async () => {
+    const req = new Request('http://x/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.0.0.5', 'content-length': '5000000' },
+      body: JSON.stringify({ messages: [user('oi')] }),
+    });
+    const textSpy = vi.spyOn(req, 'text');
+    const res = (await POST({ request: req, clientAddress: '10.0.0.5' } as never)) as Response;
+    expect(res.status).toBe(413);
+    expect(textSpy).not.toHaveBeenCalled();
+  });
+
   test('returns 429 after 20 requests from the same IP', async () => {
     vi.mocked(streamAnswer).mockImplementation(async function* () { yield 'ok'; });
     for (let i = 0; i < 20; i++) await call({ messages: [user('oi')] }, '10.0.0.9');
