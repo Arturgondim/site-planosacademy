@@ -11,12 +11,15 @@ test.describe('páginas internas', () => {
     expect(new URL(wa!).searchParams.get('text')).toBe('Olá! Tenho interesse na Jornada do Líder.');
   });
 
-  test('Privacidade cita Gemini, CNPJ e o aviso da demonstração', async ({ page }) => {
+  test('Privacidade cita OpenAI, Supabase, prazos de retenção e CNPJ', async ({ page }) => {
     await page.goto('/privacidade');
     const body = page.locator('main');
-    await expect(body).toContainText('Gemini');
+    await expect(body).toContainText('OpenAI');
+    await expect(body).toContainText('Supabase');
+    await expect(body).toContainText('180 dias');
+    await expect(body).toContainText('12 meses');
     await expect(body).toContainText('52.100.659/0001-13');
-    await expect(body).toContainText('versão de demonstração');
+    await expect(body).not.toContainText('Gemini');
   });
 
   test('Termos responde', async ({ page }) => {
