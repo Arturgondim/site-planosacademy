@@ -1,7 +1,7 @@
 import { SITE } from '../data/site';
 import { buildLeadMessage, whatsappUrl } from '../lib/whatsapp';
 
-// Mesmo marcador definido no servidor (src/lib/chat/prompt.ts).
+// Mesmo marcador definido no servidor (src/lib/agents/prompts.ts).
 const LEAD_MARKER = '[[WHATSAPP]]';
 const MAX_HISTORY = 20;
 const MAX_MODEL_CHARS = 2000; // mesmo limite do servidor (src/lib/chat/validate.ts)

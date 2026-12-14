@@ -1,13 +1,21 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { validateChatRequest } from '../../src/lib/chat/validate';
 import { createRateLimiter } from '../../src/lib/chat/rateLimit';
-import { buildSystemPrompt, LEAD_MARKER } from '../../src/lib/chat/prompt';
 
-vi.mock('../../src/lib/chat/gemini', () => ({ streamAnswer: vi.fn() }));
-import { streamAnswer } from '../../src/lib/chat/gemini';
+const mocks = vi.hoisted(() => ({
+  runTurn: vi.fn(),
+  saveTurn: vi.fn(async () => {}),
+  waitUntil: vi.fn(),
+}));
+vi.mock('../../src/lib/agents/pipeline', () => ({ runTurn: mocks.runTurn }));
+vi.mock('../../src/lib/agents/openai', () => ({ createOpenAiLlm: () => ({}) }));
+vi.mock('../../src/lib/agents/store', () => ({ createSupabaseStore: () => ({ saveTurn: mocks.saveTurn }) }));
+vi.mock('@vercel/functions', () => ({ waitUntil: mocks.waitUntil }));
 import { POST } from '../../src/pages/api/chat';
 
 const user = (text: string) => ({ role: 'user', text });
+const UUID = '0b6f8a7e-3c1d-4e2f-9a8b-1c2d3e4f5a6b';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 describe('validateChatRequest', () => {
   test('rejects a body without messages', () => {
@@ -27,16 +35,32 @@ describe('validateChatRequest', () => {
     expect(validateChatRequest({ messages: [{ role: 'system', text: 'x' }] })).toMatchObject({ ok: false });
     expect(validateChatRequest({ messages: [user('   ')] })).toMatchObject({ ok: false });
   });
-  test("accepts long model turns (truncated) while still limiting the visitor", () => {
-    const long = "a".repeat(1500);
-    const r = validateChatRequest({ messages: [user("oi"), { role: "model", text: long }, user("e agora?")] });
+  test('accepts long model turns (truncated) while still limiting the visitor', () => {
+    const long = 'a'.repeat(1500);
+    const r = validateChatRequest({ messages: [user('oi'), { role: 'model', text: long }, user('e agora?')] });
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.messages[1].text.length).toBe(1500);
-    const huge = validateChatRequest({ messages: [user("oi"), { role: "model", text: "b".repeat(5000) }, user("ok")] });
+    const huge = validateChatRequest({ messages: [user('oi'), { role: 'model', text: 'b'.repeat(5000) }, user('ok')] });
     expect(huge.ok && huge.messages[1].text.length).toBe(2000);
   });
   test('accepts a single user message and trims it', () => {
-    expect(validateChatRequest({ messages: [user('  Quanto custa?  ')] })).toEqual({ ok: true, messages: [{ role: 'user', text: 'Quanto custa?' }] });
+    expect(validateChatRequest({ messages: [user('  Quanto custa?  ')] })).toMatchObject({ ok: true, messages: [{ role: 'user', text: 'Quanto custa?' }] });
+  });
+  test('keeps a valid conversation id and generates one otherwise', () => {
+    const ok = validateChatRequest({ messages: [user('oi')], conversationId: UUID });
+    expect(ok.ok && ok.conversationId).toBe(UUID);
+    for (const bad of ['abc', 42, undefined]) {
+      const r = validateChatRequest({ messages: [user('oi')], conversationId: bad });
+      expect(r.ok && r.conversationId).toMatch(UUID_RE);
+      expect(r.ok && r.conversationId).not.toBe(UUID);
+    }
+  });
+  test('keeps the page only when it is a short site path', () => {
+    const page = (p: unknown) => { const r = validateChatRequest({ messages: [user('oi')], page: p }); return r.ok ? r.page : 'erro'; };
+    expect(page('/jornada-do-lider')).toBe('/jornada-do-lider');
+    expect(page('https://evil.com')).toBeNull();
+    expect(page('/' + 'a'.repeat(200))).toBeNull();
+    expect(page(undefined)).toBeNull();
   });
 });
 
@@ -52,16 +76,6 @@ describe('createRateLimiter', () => {
   });
 });
 
-describe('buildSystemPrompt', () => {
-  test('embeds the knowledge and the guardrails', () => {
-    const p = buildSystemPrompt('X-KNOWLEDGE');
-    expect(p).toContain('X-KNOWLEDGE');
-    expect(p).toContain(LEAD_MARKER);
-    expect(LEAD_MARKER).toBe('[[WHATSAPP]]');
-    expect(p.toLowerCase()).toContain('nunca invente');
-  });
-});
-
 describe('POST /api/chat', () => {
   const call = (body: unknown, ip = '9.9.9.9', raw?: string) =>
     POST({
@@ -73,34 +87,65 @@ describe('POST /api/chat', () => {
       clientAddress: ip,
     } as never) as Promise<Response>;
 
-  beforeEach(() => { process.env.GEMINI_API_KEY = 'test-key'; vi.mocked(streamAnswer).mockReset(); });
-  afterEach(() => { delete process.env.GEMINI_API_KEY; });
+  const turn = { text: 'Olá! [[WHATSAPP]]', intent: 'comercial', agent: 'comercial', chunkIds: [], verdict: 'aprovado', attempts: 1, usage: [], latencyMs: 10 };
 
-  test('streams the model answer as text', async () => {
-    vi.mocked(streamAnswer).mockImplementation(async function* () { yield 'Olá, '; yield 'tudo bem?'; });
+  beforeEach(() => {
+    process.env.OPENAI_API_KEY = 'k';
+    process.env.SUPABASE_URL = 'u';
+    process.env.SUPABASE_SECRET_KEY = 's';
+    mocks.runTurn.mockReset();
+    mocks.runTurn.mockResolvedValue(turn);
+    mocks.saveTurn.mockReset();
+    mocks.saveTurn.mockResolvedValue(undefined);
+    mocks.waitUntil.mockReset();
+  });
+  afterEach(() => {
+    delete process.env.OPENAI_API_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
+  });
+
+  test('returns the pipeline answer as plain text', async () => {
     const res = await call({ messages: [user('oi')] }, '10.0.0.1');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/plain');
-    expect(await res.text()).toBe('Olá, tudo bem?');
+    expect(await res.text()).toBe('Olá! [[WHATSAPP]]');
   });
 
-  test('returns 503 indisponivel when Gemini fails', async () => {
-    vi.mocked(streamAnswer).mockImplementation(async function* () { throw new Error('boom'); });
+  test('gives the pipeline a 20 s abort signal', async () => {
+    const spy = vi.spyOn(AbortSignal, 'timeout');
+    await call({ messages: [user('oi')] }, '10.0.0.11');
+    expect(spy).toHaveBeenCalledWith(20_000);
+    expect(mocks.runTurn.mock.calls[0][2]).toBeInstanceOf(AbortSignal);
+    spy.mockRestore();
+  });
+
+  test('returns 503 indisponivel when the pipeline fails (including timeout)', async () => {
+    mocks.runTurn.mockRejectedValue(new Error('boom'));
     const res = await call({ messages: [user('oi')] }, '10.0.0.2');
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'indisponivel' });
   });
 
-  test('returns 503 when Gemini returns no text at all', async () => {
-    vi.mocked(streamAnswer).mockImplementation(async function* () { /* nada */ });
-    const res = await call({ messages: [user('oi')] }, '10.0.0.6');
-    expect(res.status).toBe(503);
-  });
-
-  test('returns 503 when the API key is missing', async () => {
-    delete process.env.GEMINI_API_KEY;
+  test.each(['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY'])('returns 503 when %s is missing', async (k) => {
+    delete process.env[k];
     const res = await call({ messages: [user('oi')] }, '10.0.0.3');
     expect(res.status).toBe(503);
+    expect(mocks.runTurn).not.toHaveBeenCalled();
+  });
+
+  test('logs the turn through waitUntil with the conversation id and page', async () => {
+    await call({ messages: [user('Pergunta')], conversationId: UUID, page: '/' }, '10.0.0.12');
+    expect(mocks.waitUntil).toHaveBeenCalledTimes(1);
+    await mocks.waitUntil.mock.calls[0][0];
+    expect(mocks.saveTurn).toHaveBeenCalledWith({ conversationId: UUID, channel: 'site', page: '/', userText: 'Pergunta', result: turn });
+  });
+
+  test('a failed log does not affect the answer', async () => {
+    mocks.saveTurn.mockRejectedValue(new Error('db down'));
+    const res = await call({ messages: [user('oi')] }, '10.0.0.13');
+    expect(res.status).toBe(200);
+    await expect(mocks.waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
   });
 
   test('returns validation status for bad bodies and 413 for non-JSON/oversized', async () => {
@@ -122,7 +167,6 @@ describe('POST /api/chat', () => {
   });
 
   test('returns 429 after 20 requests from the same IP', async () => {
-    vi.mocked(streamAnswer).mockImplementation(async function* () { yield 'ok'; });
     for (let i = 0; i < 20; i++) await call({ messages: [user('oi')] }, '10.0.0.9');
     const res = await call({ messages: [user('oi')] }, '10.0.0.9');
     expect(res.status).toBe(429);

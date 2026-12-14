@@ -58,3 +58,6 @@ export const ALUNO_ANSWER = `Para acesso, certificado ou dúvidas sobre a plataf
 export const OUT_OF_SCOPE_ANSWER = 'Posso ajudar só com assuntos da Planos Academy: nossos programas de liderança, a Academia na sua Empresa e a Jornada do Líder. Sobre o que você gostaria de saber?';
 
 export const SAFE_ANSWER = `Para essa pergunta, prefiro não arriscar uma resposta imprecisa. Um consultor pode te ajudar pelo WhatsApp. ${LEAD_MARKER}`;
+
+// Texto da caixa de consentimento do cartão de contato do chat; é gravado junto com o lead.
+export const LEAD_CONSENT_TEXT = 'Autorizo a Planos Academy a guardar esses dados para retornar meu contato.';
