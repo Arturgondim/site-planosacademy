@@ -21,6 +21,6 @@ export type TurnResult = {
 
 export interface Llm {
   text(o: { model: string; instructions: string; input: ChatMessage[] | string; maxTokens: number; signal?: AbortSignal }): Promise<{ text: string; usage: Usage }>;
-  json<T>(o: { model: string; instructions: string; input: string; name: string; schema: Record<string, unknown>; maxTokens: number; signal?: AbortSignal }): Promise<{ data: T; usage: Usage }>;
+  json<T>(o: { model: string; instructions: string; input: string; name: string; schema: Record<string, unknown>; maxTokens: number; reasoning?: 'none' | 'low' | 'medium' | 'high'; signal?: AbortSignal }): Promise<{ data: T; usage: Usage }>;
   embed(text: string, signal?: AbortSignal): Promise<number[]>;
 }

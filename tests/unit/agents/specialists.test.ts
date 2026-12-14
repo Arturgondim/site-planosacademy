@@ -24,13 +24,13 @@ describe('retrieve', () => {
 describe('answer', () => {
   const history = Array.from({ length: 22 }, (_, i) => ({ role: i % 2 ? ('model' as const) : ('user' as const), text: `m${i}` }));
 
-  test('calls the main model with the specialist instructions and the last 20 messages', async () => {
+  test('calls the main model with the specialist instructions and the last 20 messages (600 output tokens)', async () => {
     const llm = fakeLlm({ text: vi.fn(async (o: any) => ({ text: '  Resposta.  ', usage: usage(o.model) })) });
     const chunks = [chunk('a', 'TRECHO')];
     const r = await answer(llm, 'comercial', history, chunks, 'corrija');
     const o = llm.text.mock.calls[0][0];
     expect(o.model).toBe('gpt-6.2-sol');
-    expect(o.maxTokens).toBe(1200);
+    expect(o.maxTokens).toBe(600);
     expect(o.instructions).toBe(specialistInstructions('comercial', chunks, 'corrija'));
     expect(o.input).toEqual(history.slice(-20));
     expect(r).toEqual({ text: 'Resposta.', usage: usage('gpt-6.2-sol') });

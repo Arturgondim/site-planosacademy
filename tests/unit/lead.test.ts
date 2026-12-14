@@ -56,6 +56,16 @@ describe('POST /api/lead', () => {
     expect(mocks.saveLead).not.toHaveBeenCalled();
   });
 
+  test('rejects non-JSON content types with 415 and cross-site requests with 403', async () => {
+    const req = (headers: Record<string, string>) => POST({
+      request: new Request('http://x/api/lead', { method: 'POST', headers: { 'x-forwarded-for': `40.0.0.${++n}`, ...headers }, body: JSON.stringify(lead) }),
+      clientAddress: '40.0.0.1',
+    } as never) as Promise<Response>;
+    expect((await req({ 'content-type': 'text/plain' })).status).toBe(415);
+    expect((await req({ 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' })).status).toBe(403);
+    expect(mocks.saveLead).not.toHaveBeenCalled();
+  });
+
   test('rejects non-JSON with 400', async () => {
     expect((await call(null, undefined, 'not json')).status).toBe(400);
   });

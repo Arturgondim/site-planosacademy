@@ -19,7 +19,7 @@ export async function answer(
 ): Promise<{ text: string; usage: Usage }> {
   const r = await llm.text({
     model: models().main, instructions: specialistInstructions(agent, chunks, feedback),
-    input: history.slice(-20), maxTokens: 1200, signal,
+    input: history.slice(-20), maxTokens: 600, signal,
   });
   const text = r.text.trim();
   if (!text) throw new Error('resposta vazia do especialista');

@@ -5,6 +5,7 @@ const calls = vi.hoisted(() => ({
   embeddings: [] as any[],
   ctor: [] as any[],
   outputText: 'ok',
+  status: 'completed',
 }));
 
 vi.mock('openai', () => ({
@@ -12,7 +13,7 @@ vi.mock('openai', () => ({
     responses = {
       create: async (body: any, opts: any) => {
         calls.responses.push({ body, opts });
-        return { output_text: calls.outputText, usage: { input_tokens: 11, output_tokens: 7 } };
+        return { status: calls.status, incomplete_details: calls.status === 'incomplete' ? { reason: 'max_output_tokens' } : null, output_text: calls.outputText, usage: { input_tokens: 11, output_tokens: 7 } };
       },
     };
     embeddings = {
@@ -33,6 +34,7 @@ beforeEach(() => {
   calls.responses.length = 0;
   calls.embeddings.length = 0;
   calls.outputText = 'ok';
+  calls.status = 'completed';
 });
 
 describe('models', () => {
@@ -76,10 +78,27 @@ describe('createOpenAiLlm', () => {
     expect(r.usage).toEqual({ model: 'm2', input: 11, output: 7 });
   });
 
+  test('json() sends the reasoning effort when given and omits it otherwise', async () => {
+    calls.outputText = '{}';
+    const llm = createOpenAiLlm(env);
+    await llm.json({ model: 'm', instructions: 'I', input: 'x', name: 'n', schema: {}, maxTokens: 10, reasoning: 'low' });
+    await llm.json({ model: 'm', instructions: 'I', input: 'x', name: 'n', schema: {}, maxTokens: 10 });
+    expect(calls.responses[0].body.reasoning).toEqual({ effort: 'low' });
+    expect(calls.responses[1].body).not.toHaveProperty('reasoning');
+  });
+
   test('json() rejects when the model returns invalid JSON', async () => {
     calls.outputText = 'não é json';
     const llm = createOpenAiLlm(env);
     await expect(llm.json({ model: 'm', instructions: 'I', input: 'x', name: 'n', schema: {}, maxTokens: 10 })).rejects.toThrow();
+  });
+
+  test('text() and json() reject an incomplete (truncated) response', async () => {
+    calls.status = 'incomplete';
+    calls.outputText = '{"approved": tru';
+    const llm = createOpenAiLlm(env);
+    await expect(llm.json({ model: 'm', instructions: 'I', input: 'x', name: 'n', schema: {}, maxTokens: 10 })).rejects.toThrow('incompleta');
+    await expect(llm.text({ model: 'm', instructions: 'I', input: 'x', maxTokens: 10 })).rejects.toThrow('incompleta');
   });
 
   test('embed() uses the embedding model and returns the vector', async () => {

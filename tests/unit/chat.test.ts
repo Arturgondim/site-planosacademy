@@ -166,6 +166,24 @@ describe('POST /api/chat', () => {
     expect(textSpy).not.toHaveBeenCalled();
   });
 
+  test('rejects non-JSON content types with 415 (no simple cross-site POSTs)', async () => {
+    const res = (await POST({
+      request: new Request('http://x/api/chat', { method: 'POST', headers: { 'content-type': 'text/plain', 'x-forwarded-for': '10.0.0.20' }, body: JSON.stringify({ messages: [user('oi')] }) }),
+      clientAddress: '10.0.0.20',
+    } as never)) as Response;
+    expect(res.status).toBe(415);
+    expect(mocks.runTurn).not.toHaveBeenCalled();
+  });
+
+  test('rejects cross-site requests with 403', async () => {
+    const res = (await POST({
+      request: new Request('http://x/api/chat', { method: 'POST', headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site', 'x-forwarded-for': '10.0.0.21' }, body: JSON.stringify({ messages: [user('oi')] }) }),
+      clientAddress: '10.0.0.21',
+    } as never)) as Response;
+    expect(res.status).toBe(403);
+    expect(mocks.runTurn).not.toHaveBeenCalled();
+  });
+
   test('returns 429 after 20 requests from the same IP', async () => {
     for (let i = 0; i < 20; i++) await call({ messages: [user('oi')] }, '10.0.0.9');
     const res = await call({ messages: [user('oi')] }, '10.0.0.9');

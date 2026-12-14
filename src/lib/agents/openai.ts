@@ -13,6 +13,13 @@ export function models(env: NodeJS.ProcessEnv = process.env) {
 type RawUsage = { input_tokens?: number; output_tokens?: number } | null | undefined;
 const usageOf = (model: string, u: RawUsage): Usage => ({ model, input: u?.input_tokens ?? 0, output: u?.output_tokens ?? 0 });
 
+// Modelos com raciocínio gastam parte do limite antes de responder; se o limite estoura,
+// a resposta vem cortada (status "incomplete"). Melhor falhar do que usar texto ou JSON pela metade.
+type RawResponse = { status?: string | null; incomplete_details?: { reason?: string } | null };
+const ensureComplete = (r: RawResponse) => {
+  if (r.status === 'incomplete') throw new Error(`resposta incompleta da OpenAI (${r.incomplete_details?.reason ?? 'sem motivo'})`);
+};
+
 const toInput = (input: ChatMessage[] | string) =>
   typeof input === 'string'
     ? input
@@ -29,17 +36,20 @@ export function createOpenAiLlm(env: NodeJS.ProcessEnv = process.env): Llm {
         { model, instructions, input: toInput(input), max_output_tokens: maxTokens },
         { signal },
       );
+      ensureComplete(r);
       return { text: r.output_text ?? '', usage: usageOf(model, r.usage) };
     },
 
-    async json<T>({ model, instructions, input, name, schema, maxTokens, signal }: Parameters<Llm['json']>[0]) {
+    async json<T>({ model, instructions, input, name, schema, maxTokens, reasoning, signal }: Parameters<Llm['json']>[0]) {
       const r = await client.responses.create(
         {
           model, instructions, input, max_output_tokens: maxTokens,
+          ...(reasoning ? { reasoning: { effort: reasoning } } : {}),
           text: { format: { type: 'json_schema', name, schema, strict: true } },
         },
         { signal },
       );
+      ensureComplete(r);
       return { data: JSON.parse(r.output_text) as T, usage: usageOf(model, r.usage) };
     },
 

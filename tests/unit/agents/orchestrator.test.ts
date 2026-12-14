@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { classify } from '../../../src/lib/agents/orchestrator';
-import { LEAD_MARKER, specialistInstructions, SAFE_ANSWER, ALUNO_ANSWER } from '../../../src/lib/agents/prompts';
+import { LEAD_MARKER, specialistInstructions, SAFE_ANSWER, ALUNO_ANSWER, ORCHESTRATOR_INSTRUCTIONS } from '../../../src/lib/agents/prompts';
 import { SITE } from '../../../src/data/site';
 import { chunk, fakeLlm, usage } from './fakes';
 
@@ -14,6 +14,8 @@ describe('classify', () => {
     const o = llm.json.mock.calls[0][0];
     expect(o.model).toBe('gpt-6-luna');
     expect(o.name).toBe('roteamento');
+    expect(o.maxTokens).toBe(1000);
+    expect(o.reasoning).toBe('low');
     expect(o.schema.properties.intent.enum).toEqual(['atendimento', 'comercial', 'aluno', 'fora_do_escopo', 'falar_com_pessoa']);
     expect(o.schema.properties.query.type).toBe('string');
     expect(o.input).toContain('msg8');
@@ -36,6 +38,10 @@ describe('classify', () => {
 });
 
 describe('prompts', () => {
+  test('the router knows the Planos methodology terms belong to atendimento', () => {
+    for (const s of ['THOR', '70/20/10', 'andragogia']) expect(ORCHESTRATOR_INSTRUCTIONS).toContain(s);
+  });
+
   test('commercial instructions include the excerpts, the marker and the no-price rule', () => {
     const p = specialistInstructions('comercial', [chunk('a', 'TRECHO-A'), chunk('b', 'TRECHO-B')]);
     expect(p).toContain('TRECHO-A');

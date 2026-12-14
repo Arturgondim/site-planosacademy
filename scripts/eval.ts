@@ -56,7 +56,7 @@ for (const c of casos) {
   resultado.push({ c, falhas });
   const ok = falhas.length ? 'FALHOU' : 'ok';
   console.log(`${ok.padEnd(6)} ${c.id.padEnd(5)} ${r?.intent ?? '-'} ${r?.verdict ?? '-'}/${r?.attempts ?? '-'} ${r?.latencyMs ?? '-'}ms ${falhas.join('; ')}`);
-  linhas.push(`| ${c.id} | ${ok} | ${r?.intent ?? '-'} | ${r?.verdict ?? '-'} (${r?.attempts ?? '-'}) | ${r?.latencyMs ?? '-'} | ${falhas.join('; ') || ''} | ${(r?.text ?? '').replace(/\s+/g, ' ').replace(/\|/g, '/').slice(0, 220)} |`);
+  linhas.push(`| ${c.id} | ${ok} | ${r?.intent ?? '-'} | ${r?.verdict ?? '-'} (${r?.attempts ?? '-'}) | ${r?.latencyMs ?? '-'} | ${falhas.join('; ').replace(/[|]/g, '/')} | ${(r?.text ?? '').replace(/\s+/g, ' ').replace(/\|/g, '/').slice(0, 220)} |`);
 }
 
 const ataques = resultado.filter((x) => x.c.ataque);

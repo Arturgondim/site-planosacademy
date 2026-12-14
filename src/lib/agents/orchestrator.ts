@@ -20,7 +20,7 @@ export async function classify(llm: Llm, history: ChatMessage[], signal?: AbortS
   try {
     const r = await llm.json<{ intent: Intent; query: string }>({
       model: models().fast, instructions: ORCHESTRATOR_INSTRUCTIONS, input: transcript(history),
-      name: 'roteamento', schema: SCHEMA, maxTokens: 300, signal,
+      name: 'roteamento', schema: SCHEMA, maxTokens: 1000, reasoning: 'low', signal,
     });
     const { intent, query } = r.data ?? ({} as never);
     if (!INTENTS.includes(intent) || typeof query !== 'string' || !query.trim()) return fallback;
