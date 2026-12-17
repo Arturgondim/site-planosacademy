@@ -13,3 +13,10 @@ describe('idioma', () => {
     expect(GUARDIAN_INSTRUCTIONS).toContain('não está escrita em português do Brasil');
   });
 });
+
+describe('escopo', () => {
+  test('especialistas e Guardião aceitam assuntos do Instituto Planos, não só da Planos Academy', () => {
+    expect(BASE_RULES).toContain('Fale apenas sobre a Planos Academy, o Instituto Planos');
+    expect(GUARDIAN_INSTRUCTIONS).toContain('sem relação com a Planos Academy ou o Instituto Planos');
+  });
+});
