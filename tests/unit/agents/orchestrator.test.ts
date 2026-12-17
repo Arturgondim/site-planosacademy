@@ -38,6 +38,10 @@ describe('classify', () => {
 });
 
 describe('prompts', () => {
+  test('the router sends the Instituto Planos, its team and bare names ("Quem é Tiago?") to atendimento', () => {
+    for (const s of ['Instituto Planos', 'fundadores', 'consultores', 'Quem é Tiago?', 'PluriPlan']) expect(ORCHESTRATOR_INSTRUCTIONS).toContain(s);
+  });
+
   test('the router knows the Planos methodology terms belong to atendimento', () => {
     for (const s of ['THOR', '70/20/10', 'andragogia']) expect(ORCHESTRATOR_INSTRUCTIONS).toContain(s);
   });
