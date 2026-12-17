@@ -1,12 +1,26 @@
 import { SITE } from '../data/site';
 import { buildLeadMessage, whatsappUrl } from '../lib/whatsapp';
 
-// Mesmo marcador definido no servidor (src/lib/chat/prompt.ts).
+// Mesmo marcador definido no servidor (src/lib/agents/prompts.ts).
 const LEAD_MARKER = '[[WHATSAPP]]';
 const MAX_HISTORY = 20;
 const MAX_MODEL_CHARS = 2000; // mesmo limite do servidor (src/lib/chat/validate.ts)
 
 type Msg = { role: 'user' | 'model'; text: string };
+
+// Id da conversa: o mesmo enquanto a aba estiver aberta (sessionStorage), para o servidor agrupar as mensagens.
+function conversationId(): string {
+  const KEY = 'pa-conv';
+  try {
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) return saved;
+    const id = crypto.randomUUID();
+    sessionStorage.setItem(KEY, id);
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
 
 export function initChat(): void {
   const panel = document.getElementById('chat-panel');
@@ -49,6 +63,16 @@ export function initChat(): void {
     const skip = node.querySelector<HTMLAnchorElement>('.skip')!;
     const read = (n: string) => node.querySelector<HTMLInputElement>(`input[name="${n}"]`)!.value;
     const update = () => { go.href = whatsappUrl(buildLeadMessage({ nome: read('nome'), empresa: read('empresa'), lideres: read('lideres') })); };
+    const consent = node.querySelector<HTMLInputElement>('input[name="consent"]')!;
+    // Só registra o lead com consentimento marcado; o link do WhatsApp segue normalmente nos dois casos.
+    go.addEventListener('click', () => {
+      const lead = { nome: read('nome').trim(), empresa: read('empresa').trim(), lideres: read('lideres').trim() };
+      if (!consent.checked || (!lead.nome && !lead.empresa && !lead.lideres)) return;
+      fetch('/api/lead', {
+        method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...lead, consent: true, conversationId: conversationId() }),
+      }).catch(() => {});
+    });
     skip.href = whatsappUrl(SITE.waMessages.academia);
     node.addEventListener('input', update);
     update();
@@ -76,7 +100,7 @@ export function initChat(): void {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-MAX_HISTORY) }),
+        body: JSON.stringify({ messages: history.slice(-MAX_HISTORY), conversationId: conversationId(), page: location.pathname }),
       });
       if (res.status === 429) {
         out.textContent = 'Muitas mensagens em pouco tempo. Tente de novo em alguns minutos ou fale com um consultor:';

@@ -1,6 +1,12 @@
-<!-- TODO-CONTEUDO: texto de referência do assistente. Revisar com o usuário antes do lançamento oficial. Comentários HTML não são enviados ao modelo. -->
+---
+titulo: Planos Academy — base de atendimento
+colecao: atendimento
+revisado_em: 2026-12-14
+---
 
-# Planos Academy — base de conhecimento do assistente
+<!-- Base do agente de Atendimento. Veio de src/content/assistente.md (versão do site de 30/11). Comentários HTML não vão para o agente. -->
+
+# Planos Academy — base de atendimento
 
 ## Quem somos
 - A Planos Academy é a frente de educação corporativa do Instituto Planos, empresa de consultoria empresarial e desenvolvimento humano com sede em Salvador (BA).

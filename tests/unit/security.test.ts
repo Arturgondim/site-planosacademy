@@ -40,19 +40,18 @@ describe('cabeçalhos de segurança (vercel.json)', () => {
   });
 });
 
-describe('a chave do Gemini nunca vai para o navegador', () => {
-  test('nenhum arquivo estático do build menciona a chave ou o SDK do Gemini', () => {
+describe('as chaves do servidor nunca vão para o navegador', () => {
+  test('nenhum arquivo estático do build menciona as chaves ou as APIs do servidor', () => {
     const files = walk(join(root, '.vercel', 'output', 'static')).filter((f) => /\.(js|html|css)$/.test(f));
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
       const txt = readFileSync(f, 'utf8');
-      expect(txt, f).not.toContain('GEMINI_API_KEY');
-      expect(txt, f).not.toContain('generativelanguage.googleapis.com');
+      for (const s of ['OPENAI_API_KEY', 'SUPABASE_SECRET_KEY', 'sb_secret_', 'api.openai.com', 'supabase.co', 'GEMINI_API_KEY']) expect(txt, f).not.toContain(s);
     }
   });
-  test('nenhuma variável pública expõe o Gemini', () => {
+  test('nenhuma variável pública expõe a OpenAI ou o Supabase', () => {
     const src = walk(join(root, 'src')).map((f) => readFileSync(f, 'utf8')).join('\n');
-    expect(src).not.toMatch(/PUBLIC_GEMINI/);
+    expect(src).not.toMatch(/PUBLIC_(OPENAI|SUPABASE|GEMINI)/);
   });
 });
 

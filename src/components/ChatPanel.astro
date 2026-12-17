@@ -2,6 +2,7 @@
 import { SITE } from '../data/site';
 import { whatsappUrl } from '../lib/whatsapp';
 import AssistantIcon from './AssistantIcon.astro';
+import { LEAD_CONSENT_TEXT } from '../lib/agents/prompts';
 ---
 <div class="chat" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
   <header class="head">
@@ -10,6 +11,7 @@ import AssistantIcon from './AssistantIcon.astro';
     <button class="close" type="button" aria-label="Fechar assistente">×</button>
   </header>
   <div class="list" id="chat-list" aria-live="polite">
+    <p class="privacy-notice">As conversas são guardadas por 180 dias para melhorar o atendimento. Não envie dados sensíveis. <a href="/privacidade">Saiba mais</a></p>
     <div class="msg model">Quer desenvolver os líderes da sua empresa? Me conte o desafio do seu time e eu explico como a Academia pode ajudar.</div>
   </div>
   <form class="form" id="chat-form">
@@ -26,6 +28,7 @@ import AssistantIcon from './AssistantIcon.astro';
     <label>Nome<input name="nome" autocomplete="name" maxlength="80" /></label>
     <label>Empresa<input name="empresa" autocomplete="organization" maxlength="80" /></label>
     <label>Nº de líderes<input name="lideres" inputmode="numeric" maxlength="10" /></label>
+    <label class="consent"><input type="checkbox" name="consent" /> {LEAD_CONSENT_TEXT}</label>
     <a class="btn btn-p wa-go" target="_blank" rel="noopener" data-wa="assistente">Abrir WhatsApp</a>
     <a class="skip" target="_blank" rel="noopener" data-wa="assistente">Pular e ir direto</a>
   </div>
@@ -59,6 +62,10 @@ import AssistantIcon from './AssistantIcon.astro';
   .list :global(.lead input) { font: inherit; font-size: 15px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 10px; padding: 9px 11px; }
   .list :global(.lead input:focus) { border-color: var(--acc); outline: none; }
   .list :global(.lead .btn) { margin-top: 4px; }
+  .privacy-notice { margin: 0 0 4px; font-size: 11.5px; line-height: 1.5; color: var(--mute); text-align: center; }
+  .privacy-notice a { color: inherit; text-decoration: underline; }
+  .list :global(.lead .consent) { flex-direction: row; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.4; color: var(--t2); }
+  .list :global(.lead .consent input) { margin-top: 2px; width: 16px; height: 16px; padding: 0; accent-color: var(--acc); }
   .list :global(.lead .skip) { text-align: center; font-size: 12px; color: var(--mute); text-decoration: underline; }
   .form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
   textarea { flex: 1; resize: none; font: inherit; font-size: 16px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 14px; padding: 10px 12px; max-height: 120px; }
