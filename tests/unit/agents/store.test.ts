@@ -43,6 +43,7 @@ const result: TurnResult = {
   text: 'Resposta', intent: 'comercial', agent: 'comercial', chunkIds: ['c1', 'c2'], verdict: 'aprovado', attempts: 1,
   usage: [{ model: 'fast', input: 10, output: 5 }, { model: 'main', input: 100, output: 50 }, { model: 'fast', input: 20, output: 3 }],
   latencyMs: 1234,
+  timings: { orquestrador: 900, busca: 300, especialista: 1500, guardiao: 800 },
 };
 
 describe('createSupabaseStore', () => {
@@ -84,7 +85,16 @@ describe('createSupabaseStore', () => {
       conversation_id: 'conv-1', role: 'model', text: 'Resposta', intent: 'comercial', agent: 'comercial',
       chunk_ids: ['c1', 'c2'], verdict: 'aprovado', attempts: 1, models: ['fast', 'main'],
       tokens_in: 130, tokens_out: 58, latency_ms: 1234,
+      timings: { orquestrador: 900, busca: 300, especialista: 1500, guardiao: 800 },
     });
+  });
+
+  test('saveFailure() records the visitor message and a failed turn with the error and the time spent', async () => {
+    await createSupabaseStore(env).saveFailure({ conversationId: 'conv-2', channel: 'site', page: null, userText: 'Pergunta', error: 'This operation was aborted', latencyMs: 25000 });
+    expect(fake.calls.find((c) => c.table === 'conversations')!.args[0]).toEqual({ id: 'conv-2', channel: 'site', page: null });
+    const [user, model] = fake.calls.find((c) => c.table === 'messages')!.args[0];
+    expect(user).toEqual({ conversation_id: 'conv-2', role: 'user', text: 'Pergunta' });
+    expect(model).toEqual({ conversation_id: 'conv-2', role: 'model', text: '(falha: This operation was aborted)', verdict: 'falha', latency_ms: 25000 });
   });
 
   test('saveLead() inserts the lead with the consent text', async () => {

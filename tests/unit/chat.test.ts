@@ -5,11 +5,12 @@ import { createRateLimiter } from '../../src/lib/chat/rateLimit';
 const mocks = vi.hoisted(() => ({
   runTurn: vi.fn(),
   saveTurn: vi.fn(async () => {}),
+  saveFailure: vi.fn(async () => {}),
   waitUntil: vi.fn(),
 }));
 vi.mock('../../src/lib/agents/pipeline', () => ({ runTurn: mocks.runTurn }));
 vi.mock('../../src/lib/agents/openai', () => ({ createOpenAiLlm: () => ({}) }));
-vi.mock('../../src/lib/agents/store', () => ({ createSupabaseStore: () => ({ saveTurn: mocks.saveTurn }) }));
+vi.mock('../../src/lib/agents/store', () => ({ createSupabaseStore: () => ({ saveTurn: mocks.saveTurn, saveFailure: mocks.saveFailure }) }));
 vi.mock('@vercel/functions', () => ({ waitUntil: mocks.waitUntil }));
 import { POST } from '../../src/pages/api/chat';
 
@@ -112,10 +113,10 @@ describe('POST /api/chat', () => {
     expect(await res.text()).toBe('Olá! [[WHATSAPP]]');
   });
 
-  test('gives the pipeline a 20 s abort signal', async () => {
+  test('gives the pipeline a 25 s abort signal', async () => {
     const spy = vi.spyOn(AbortSignal, 'timeout');
     await call({ messages: [user('oi')] }, '10.0.0.11');
-    expect(spy).toHaveBeenCalledWith(20_000);
+    expect(spy).toHaveBeenCalledWith(25_000);
     expect(mocks.runTurn.mock.calls[0][2]).toBeInstanceOf(AbortSignal);
     spy.mockRestore();
   });
@@ -125,6 +126,18 @@ describe('POST /api/chat', () => {
     const res = await call({ messages: [user('oi')] }, '10.0.0.2');
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ error: 'indisponivel' });
+  });
+
+  test('records the failed turn (question, reason and time) through waitUntil', async () => {
+    mocks.saveFailure.mockReset();
+    mocks.runTurn.mockRejectedValue(new Error('This operation was aborted'));
+    await call({ messages: [user('Pergunta')], conversationId: UUID, page: '/' }, '10.0.0.14');
+    expect(mocks.waitUntil).toHaveBeenCalledTimes(1);
+    await mocks.waitUntil.mock.calls[0][0];
+    expect(mocks.saveFailure).toHaveBeenCalledWith(expect.objectContaining({
+      conversationId: UUID, channel: 'site', page: '/', userText: 'Pergunta', error: 'This operation was aborted',
+    }));
+    expect(mocks.saveFailure.mock.calls[0][0].latencyMs).toBeGreaterThanOrEqual(0);
   });
 
   test.each(['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY'])('returns 503 when %s is missing', async (k) => {

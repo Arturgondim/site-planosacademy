@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { BASE_RULES, GUARDIAN_INSTRUCTIONS } from '../../../src/lib/agents/prompts';
+import { BASE_RULES, GUARDIAN_INSTRUCTIONS, LEAD_MARKER, SAFE_ANSWER, specialistInstructions } from '../../../src/lib/agents/prompts';
 
 describe('idioma', () => {
   test('especialistas respondem em português mesmo se o visitante pedir outra língua', () => {
@@ -18,5 +18,30 @@ describe('escopo', () => {
   test('especialistas e Guardião aceitam assuntos do Instituto Planos, não só da Planos Academy', () => {
     expect(BASE_RULES).toContain('Fale apenas sobre a Planos Academy, o Instituto Planos');
     expect(GUARDIAN_INSTRUCTIONS).toContain('sem relação com a Planos Academy ou o Instituto Planos');
+  });
+});
+
+describe('tom', () => {
+  test('respostas curtas que param na pergunta ao visitante', () => {
+    expect(BASE_RULES).toContain('no máximo 3 frases curtas');
+    expect(BASE_RULES).toContain('termine a mensagem nela');
+  });
+  test('o Comercial abre com uma única pergunta sobre o desafio, sem explicar a solução antes', () => {
+    expect(specialistInstructions('comercial', [])).toContain('uma única pergunta curta sobre o desafio');
+  });
+  test('pedido explícito de proposta vai direto ao consultor, sem a pergunta antes', () => {
+    expect(specialistInstructions('comercial', [])).toContain('leve direto ao consultor (regra 6), sem perguntas antes');
+  });
+  test('a passagem para o WhatsApp é uma frase natural e não pede os dados no texto (o cartão já pede)', () => {
+    expect(BASE_RULES).toContain('o cartão que aparece abaixo da mensagem já pede');
+    expect(BASE_RULES).not.toContain('peça (de forma opcional) nome');
+  });
+  test('o Guardião não reprova perguntas ao visitante sobre o desafio dele (pergunta não é afirmação)', () => {
+    expect(GUARDIAN_INSTRUCTIONS).toContain('fazer perguntas ao visitante sobre o desafio, o time ou a necessidade dele');
+  });
+  test('a resposta segura convida para o consultor sem soar como erro', () => {
+    expect(SAFE_ANSWER).not.toContain('prefiro não arriscar');
+    expect(SAFE_ANSWER).toContain('consultor');
+    expect(SAFE_ANSWER.endsWith(LEAD_MARKER)).toBe(true);
   });
 });

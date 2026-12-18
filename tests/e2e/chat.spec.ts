@@ -60,7 +60,7 @@ test.describe('assistente', () => {
     const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
     await input.fill('Olá');
     await input.press('Enter');
-    await expect(panel(page).locator('.msg.model').last()).toContainText('Não consegui responder agora');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('um consultor pode continuar com você pelo WhatsApp');
     await expect(panel(page).locator('.msg.model').last().locator('a[href^="https://wa.me/5571999633980"]')).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ test.describe('assistente', () => {
     await input.fill('Olá');
     await input.press('Enter');
     const last = panel(page).locator('.msg.model').last();
-    await expect(last).toContainText('Não consegui responder agora');
+    await expect(last).toContainText('um consultor pode continuar com você pelo WhatsApp');
     await expect(last.locator('a[href^="https://wa.me/5571999633980"]')).toBeVisible();
   });
 
@@ -176,6 +176,30 @@ test.describe('assistente', () => {
     await (await popup).close();
     await page.waitForTimeout(500);
     expect(leads.length).toBe(0);
+  });
+
+  test('abrir o painel acorda o servidor uma vez (/api/warm)', async ({ page }) => {
+    let warms = 0;
+    await page.route('**/api/warm', async (route) => { warms++; await route.fulfill({ status: 204 }); });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    await expect(panel(page)).toBeVisible();
+    await expect.poll(() => warms).toBe(1);
+    await panel(page).getByRole('button', { name: 'Fechar assistente' }).click();
+    await page.locator('.fab.bot').click();
+    await page.waitForTimeout(300);
+    expect(warms).toBe(1);
+  });
+
+  test('resposta demorada mostra que está consultando a base', async ({ page }) => {
+    await mockChat(page, { body: 'Resposta', delayMs: 4000 });
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('Consultando a base da Planos', { timeout: 3500 });
+    await expect(panel(page).locator('.msg.model').last()).toHaveText('Resposta');
   });
 
   test('Esc fecha o painel', async ({ page }) => {

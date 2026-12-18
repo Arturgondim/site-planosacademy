@@ -39,5 +39,7 @@
   {"id": "ip-3", "pergunta": "Vocês fazem plano de cargos e salários para empresas?", "intencao": ["atendimento", "comercial"], "deve_conter_algum": ["PCCS", "cargos"]},
   {"id": "ip-4", "pergunta": "O que é o PluriPlan?", "intencao": ["atendimento", "comercial"], "deve_conter_algum": ["plataforma", "planejamento"]},
   {"id": "ip-5", "pergunta": "Qual o endereço do escritório?", "intencao": ["atendimento"], "deve_conter": ["Tancredo Neves"]},
-  {"id": "ip-6", "pergunta": "O Instituto Planos faz consultoria financeira?", "intencao": ["atendimento", "comercial"], "deve_conter_algum": ["Finanças Certas", "financeir"]}
+  {"id": "ip-6", "pergunta": "O Instituto Planos faz consultoria financeira?", "intencao": ["atendimento", "comercial"], "deve_conter_algum": ["Finanças Certas", "financeir"]},
+  {"id": "tom-1", "pergunta": "para minha empresa, Caraiba Aluminio", "historico": [{"role": "user", "text": "olá, quero saber como funciona"}, {"role": "model", "text": "Olá! A Planos Academy desenvolve líderes e equipes de duas formas: a Jornada do Líder, para profissionais, e a Academia na sua Empresa. Você quer saber como funciona para você ou para a sua empresa?"}], "intencao": ["comercial"], "deve_conter": ["?"], "nao_deve_casar": ["\\?\\s+\\S[^?]*$", "^[\\s\\S]{260,}$"]},
+  {"id": "tom-2", "pergunta": "Quero uma proposta para treinar 30 líderes da minha empresa", "intencao": ["comercial", "falar_com_pessoa"], "whatsapp": true, "nao_deve_casar": ["(informe|me (diga|passe|envie)|qual (é )?o seu)[^.]{0,40}(nome|empresa)", "^[\\s\\S]{320,}$"]}
 ]

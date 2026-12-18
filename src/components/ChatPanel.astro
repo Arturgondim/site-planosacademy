@@ -54,6 +54,7 @@ import { LEAD_CONSENT_TEXT } from '../lib/agents/prompts';
   .list :global(.msg a) { color: var(--acc); text-decoration: underline; }
   .list :global(.msg .btn) { color: #0d1a05; text-decoration: none; margin-top: 10px; padding: 10px 16px; font-size: 14px; }
   .list :global(.typing i) { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #8dc63f; animation: bd 1s infinite; }
+  .list :global(.progress) { margin-left: 6px; font-size: 13px; color: var(--mute); }
   .list :global(.typing i:nth-child(2)) { animation-delay: .15s; } .list :global(.typing i:nth-child(3)) { animation-delay: .3s; }
   @keyframes bd { 50% { transform: translateY(-4px); opacity: .5; } }
   .list :global(.lead) { align-self: stretch; background: #121816; border: 1px solid rgba(141,198,63,.3); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
