@@ -14,7 +14,7 @@ describe('whatsappUrl', () => {
 describe('buildLeadMessage', () => {
   test('builds the full message with trimmed fields', () => {
     expect(buildLeadMessage({ nome: ' Ana ', empresa: 'Café & Cia', lideres: '40' })).toBe(
-      'Olá! Sou Ana, da Café & Cia. Temos cerca de 40 líderes e gostaria de saber sobre a Academia.',
+      'Olá! Sou Ana, da Café & Cia. Temos cerca de 40 líderes e gostaria de saber sobre a Planos Academy.',
     );
   });
 

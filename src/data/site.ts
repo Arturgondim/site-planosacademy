@@ -26,7 +26,7 @@ export const SITE = {
     linkedin: 'https://www.linkedin.com/in/instituto-planos-aa2ba996/',
   },
   waMessages: {
-    academia: 'Olá! Gostaria de solicitar uma proposta de Academia empresarial.',
+    academia: 'Olá! Gostaria de solicitar uma proposta da Planos Academy para a minha empresa.',
     jornada: 'Olá! Tenho interesse na Jornada do Líder.',
     geral: 'Olá! Vim pelo site da Planos Academy.',
   },

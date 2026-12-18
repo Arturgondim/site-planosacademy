@@ -18,8 +18,8 @@ export function buildLeadMessage(lead: Lead): string {
   else if (empresa) parts.push(`Sou da ${empresa}.`);
   parts.push(
     lideres
-      ? `Temos cerca de ${lideres} líderes e gostaria de saber sobre a Academia.`
-      : 'Gostaria de saber sobre a Academia.',
+      ? `Temos cerca de ${lideres} líderes e gostaria de saber sobre a Planos Academy.`
+      : 'Gostaria de saber sobre a Planos Academy.',
   );
   return parts.join(' ');
 }

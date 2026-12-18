@@ -81,10 +81,10 @@ Depende do tamanho do time, do formato (presencial ou online) e da trilha. Por i
 medida. Para receber uma, o consultor precisa saber o nome da empresa e quantos líderes participariam.
 
 **Funciona online?**
-Sim. A Academia pode ser presencial ou online.
+Sim. A Academia na sua Empresa pode ser presencial ou online.
 
 **Já temos treinamentos internos.**
-A Academia é desenhada a partir de um diagnóstico e respeita a cultura da organização, então pode
+A Academia na sua Empresa é desenhada a partir de um diagnóstico e respeita a cultura da organização, então pode
 partir do que a empresa já faz. O consultor avalia isso na conversa. <!-- CONFIRMAR: a Planos complementa programas internos existentes? -->
 
 **Treinamento não muda comportamento.**
