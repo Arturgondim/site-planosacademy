@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { BASE_RULES, GUARDIAN_INSTRUCTIONS, LEAD_MARKER, SAFE_ANSWER, specialistInstructions } from '../../../src/lib/agents/prompts';
+import { BASE_RULES, GREETING_ANSWER, GUARDIAN_INSTRUCTIONS, LEAD_MARKER, SAFE_ANSWER, specialistInstructions } from '../../../src/lib/agents/prompts';
 
 describe('idioma', () => {
   test('especialistas respondem em português mesmo se o visitante pedir outra língua', () => {
@@ -22,6 +22,16 @@ describe('escopo', () => {
 });
 
 describe('tom', () => {
+  test('não repete pergunta já respondida; com o desafio contado, avança para o consultor', () => {
+    expect(BASE_RULES).toContain('Nunca repita uma pergunta que o visitante já respondeu');
+    expect(specialistInstructions('comercial', [])).toContain('Se o visitante já contou o desafio, não pergunte de novo');
+  });
+  test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
+    expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
+  });
+  test('não cita a Planos Academy nem o Instituto Planos sem necessidade', () => {
+    expect(BASE_RULES).toContain('Não cite a Planos Academy nem o Instituto Planos sem necessidade');
+  });
   test('respostas curtas que param na pergunta ao visitante', () => {
     expect(BASE_RULES).toContain('no máximo 3 frases curtas');
     expect(BASE_RULES).toContain('termine a mensagem nela');
