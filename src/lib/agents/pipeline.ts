@@ -1,7 +1,7 @@
 import { review } from './guardian';
 import { classify } from './orchestrator';
 import { isGreeting } from './greeting';
-import { ALUNO_ANSWER, GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from './prompts';
+import { GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from './prompts';
 import { answer, pickFor, retrieve, retrieveAll } from './specialists';
 import type { Store } from './store';
 import type { ChatMessage, Llm, SpecialistName, TurnResult, Usage } from './types';
@@ -41,7 +41,6 @@ export async function runTurn(
   const done = (r: Omit<TurnResult, 'intent' | 'usage' | 'latencyMs' | 'timings'>): TurnResult =>
     ({ ...r, intent: route.intent, usage, latencyMs: now() - start, timings });
 
-  if (route.intent === 'aluno') return done({ text: ALUNO_ANSWER, agent: 'fixo', chunkIds: [], verdict: 'sem_revisao', attempts: 0 });
   if (route.intent === 'fora_do_escopo') return done({ text: OUT_OF_SCOPE_ANSWER, agent: 'fixo', chunkIds: [], verdict: 'sem_revisao', attempts: 0 });
 
   const agent: SpecialistName = route.intent === 'comercial' || route.intent === 'falar_com_pessoa' ? 'comercial' : 'atendimento';

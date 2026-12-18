@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { runTurn } from '../../../src/lib/agents/pipeline';
-import { ALUNO_ANSWER, GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from '../../../src/lib/agents/prompts';
+import { GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from '../../../src/lib/agents/prompts';
 import { chunk, fakeLlm, fakeStore, usage } from './fakes';
 
 const history = [{ role: 'user' as const, text: 'Quanto custa a Academia?' }];
@@ -33,12 +33,11 @@ describe('runTurn', () => {
     expect(store.match).not.toHaveBeenCalled();
   });
 
-  test('aluno gets the fixed answer without a specialist or a review', async () => {
+  test('aluno (suporte) goes to the atendimento agent with the support excerpts, reviewed by the Guardian', async () => {
     const llm = scripted({ intent: 'aluno' });
     const r = await runTurn({ llm, store: fakeStore() }, history);
-    expect(r).toMatchObject({ text: ALUNO_ANSWER, intent: 'aluno', agent: 'fixo', verdict: 'sem_revisao', attempts: 0, chunkIds: [] });
-    expect(llm.text).not.toHaveBeenCalled();
-    expect(llm.json).toHaveBeenCalledTimes(1);
+    expect(r).toMatchObject({ text: 'Resposta 1', intent: 'aluno', agent: 'atendimento', verdict: 'aprovado', attempts: 1 });
+    expect(llm.text).toHaveBeenCalledTimes(1);
   });
 
   test('first question: the search starts with the visitor text without waiting for the router', async () => {
