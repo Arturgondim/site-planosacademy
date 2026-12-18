@@ -56,7 +56,7 @@ export async function runTurn(
     usage.push(a.usage);
     let v: Awaited<ReturnType<typeof review>>;
     try {
-      v = await timed('guardiao', () => review(deps.llm, { question: lastUser, answer: a.text, chunks }, signal));
+      v = await timed('guardiao', () => review(deps.llm, { question: lastUser, answer: a.text, chunks, conversation: history.slice(0, -1) }, signal));
     } catch (err) {
       if (signal?.aborted) throw err;
       return done({ text: SAFE_ANSWER, agent, chunkIds, verdict: 'erro', attempts: attempt });

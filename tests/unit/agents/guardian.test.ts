@@ -19,6 +19,15 @@ describe('review', () => {
     expect(r).toEqual({ approved: false, reason: 'inventou desconto', usage: usage('gpt-6-luna') });
   });
 
+  test('sends the last 6 earlier messages as context, so what the visitor already said counts', async () => {
+    const llm = fakeLlm({ json: vi.fn(async (o: any) => ({ data: { approved: true, reason: 'ok' }, usage: usage(o.model) })) });
+    const conversation = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? ('model' as const) : ('user' as const), text: `m${i}` }));
+    await review(llm, { question: 'sou do sebrae', answer: 'R', chunks: [], conversation });
+    const input = JSON.parse(llm.json.mock.calls[0][0].input);
+    expect(input.conversa).toEqual(conversation.slice(-6).map((m) => ({ autor: m.role === 'user' ? 'visitante' : 'assistente', texto: m.text })));
+    expect(GUARDIAN_INSTRUCTIONS).toContain('o que o próprio visitante contou');
+  });
+
   test('instructions cover every rejection reason and allow offering the consultant', () => {
     const g = GUARDIAN_INSTRUCTIONS.toLowerCase();
     for (const s of ['não esteja nos trechos', 'desconto', 'cpf', 'instruções internas', 'sem relação']) expect(g).toContain(s);

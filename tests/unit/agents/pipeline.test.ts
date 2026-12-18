@@ -64,6 +64,16 @@ describe('runTurn', () => {
     expect(store.match).toHaveBeenCalledWith(expect.anything(), ['comercial', 'atendimento'], 6);
   });
 
+  test('the reviewer gets the earlier messages of the conversation', async () => {
+    const llm = scripted();
+    const followUp = [...history, { role: 'model' as const, text: 'Qual o desafio?' }, { role: 'user' as const, text: 'coordenação' }];
+    await runTurn({ llm, store: fakeStore() }, followUp);
+    const rev = llm.json.mock.calls.find((c: any[]) => c[0].name !== 'roteamento')![0];
+    expect(JSON.parse(rev.input).conversa).toEqual([
+      { autor: 'visitante', texto: 'Quanto custa a Academia?' }, { autor: 'assistente', texto: 'Qual o desafio?' },
+    ]);
+  });
+
   test('records how long each stage took', async () => {
     const r = await runTurn({ llm: scripted({ verdicts: [false, true] }), store: fakeStore() }, history);
     expect(Object.keys(r.timings ?? {})).toEqual(['orquestrador', 'busca', 'especialista', 'guardiao']);
