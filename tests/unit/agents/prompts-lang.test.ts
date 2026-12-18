@@ -26,6 +26,10 @@ describe('tom', () => {
     expect(BASE_RULES).toContain('Nunca repita uma pergunta que o visitante já respondeu');
     expect(specialistInstructions('comercial', [])).toContain('Se o visitante já contou o desafio, não pergunte de novo');
   });
+  test('pergunta geral sem saber se é para a pessoa ou para a empresa: pergunta isso primeiro', () => {
+    expect(BASE_RULES).toContain('Você quer saber para você ou para a sua empresa?');
+    expect(BASE_RULES).toContain('Não suponha que o visitante tem empresa');
+  });
   test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
     expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
   });
