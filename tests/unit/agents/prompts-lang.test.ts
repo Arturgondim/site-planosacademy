@@ -27,8 +27,16 @@ describe('tom', () => {
     expect(specialistInstructions('comercial', [])).toContain('Se o visitante já contou o desafio, não pergunte de novo');
   });
   test('pergunta geral sem saber se é para a pessoa ou para a empresa: pergunta isso primeiro', () => {
-    expect(BASE_RULES).toContain('Você quer saber para você ou para a sua empresa?');
+    expect(BASE_RULES).toContain('Nós temos projetos para pessoas e para empresas. Qual faz mais sentido para você atualmente?');
+    expect(BASE_RULES).not.toContain('Você quer saber para você ou para a sua empresa?');
     expect(BASE_RULES).toContain('Não suponha que o visitante tem empresa');
+  });
+  test('ao saber para quem é, indica o programa ("O projeto mais indicado para você é…")', () => {
+    expect(BASE_RULES).toContain('O projeto mais indicado para você é a Jornada do Líder');
+    expect(BASE_RULES).toContain('O projeto mais indicado para a sua empresa é a Academia na sua Empresa');
+  });
+  test('não cita prazo de resposta dos treinadores sem ser perguntado', () => {
+    expect(BASE_RULES).toContain('Não cite o prazo de resposta dos treinadores');
   });
   test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
     expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
@@ -42,6 +50,9 @@ describe('tom', () => {
   });
   test('o Comercial abre com uma única pergunta sobre o desafio, sem explicar a solução antes', () => {
     expect(specialistInstructions('comercial', [])).toContain('uma única pergunta curta sobre o desafio');
+  });
+  test('para empresa: indica a Academia em uma frase e termina na pergunta sobre o desafio', () => {
+    expect(specialistInstructions('comercial', [])).toContain('indique a Academia na sua Empresa em uma frase e termine com uma única pergunta curta sobre o desafio');
   });
   test('pedido explícito de proposta vai direto ao consultor, sem a pergunta antes', () => {
     expect(specialistInstructions('comercial', [])).toContain('leve direto ao consultor (regra 6), sem perguntas antes');
