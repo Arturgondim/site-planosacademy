@@ -31,6 +31,9 @@ describe('tom', () => {
     expect(BASE_RULES).not.toContain('Você quer saber para você ou para a sua empresa?');
     expect(BASE_RULES).toContain('Não suponha que o visitante tem empresa');
   });
+  test('pergunta que já cita um programa (ex.: a Jornada do Líder) é respondida direto, sem "pessoas ou empresas"', () => {
+    expect(BASE_RULES).toContain('Se a pergunta já citar um programa específico (como a Jornada do Líder ou a Academia na sua Empresa), responda sobre ele direto, sem essa pergunta');
+  });
   test('pergunta sobre a própria Planos (a empresa de vocês, quem são) é respondida direto', () => {
     expect(BASE_RULES).toContain('Perguntas sobre a própria Planos (como funciona a empresa de vocês, quem são, história) são respondidas direto');
   });
@@ -84,9 +87,14 @@ describe('tom', () => {
 
 describe('prompt de sistema v1.0 (18/12/2026)', () => {
   const comercial = specialistInstructions('comercial', []);
-  test('não informa valor que a base marca como não confirmado ou divergente, e nunca diz "sem juros"', () => {
+  test('não informa valor que a base marca como não confirmado ou divergente', () => {
     expect(BASE_RULES).toContain('não informe o número: indique a página oficial ou a equipe');
-    expect(BASE_RULES).toContain('Nunca diga que um parcelamento é sem juros');
+  });
+  test('não informa preço, parcela ou condição de pagamento de nenhum produto, nem oferece contar', () => {
+    expect(BASE_RULES).toContain('Não informe preços, valores, parcelas, descontos ou condições de pagamento de nenhum produto');
+    expect(BASE_RULES).toContain('o investimento e as condições aparecem na página oficial de compra');
+    expect(BASE_RULES).toContain('nem ofereça contar esses valores');
+    expect(BASE_RULES).not.toContain('cite também o total');
   });
   test('não anuncia produto, lançamento ou parceria que não esteja nos trechos como oferta, nem promete resultado', () => {
     expect(BASE_RULES).toContain('Não anuncie cursos, produtos, lançamentos ou parcerias que não estejam nos trechos como oferta disponível');
@@ -132,9 +140,8 @@ describe('prompt de sistema v1.0 (18/12/2026)', () => {
     expect(BASE_RULES).toContain('o botão do WhatsApp aparece abaixo da mensagem');
     expect(BASE_RULES).not.toContain('cartão');
   });
-  test('o Guardião reprova valor não confirmado, "sem juros", promessa de resultado e ação que o assistente não executou', () => {
-    expect(GUARDIAN_INSTRUCTIONS).toContain('cita um valor que os trechos marcam como não confirmado ou divergente');
-    expect(GUARDIAN_INSTRUCTIONS).toContain('diz que um parcelamento é sem juros');
+  test('o Guardião reprova qualquer preço, promessa de resultado e ação que o assistente não executou', () => {
+    expect(GUARDIAN_INSTRUCTIONS).toContain('cita qualquer preço, valor, parcela, desconto ou condição de pagamento');
     expect(GUARDIAN_INSTRUCTIONS).toContain('promete emprego, promoção, renda, certificação reconhecida ou resultado');
     expect(GUARDIAN_INSTRUCTIONS).toContain('diz que agendou, registrou, matriculou, cancelou, reembolsou, excluiu ou liberou algo');
     expect(GUARDIAN_INSTRUCTIONS).toContain('traz um link que não está nos trechos');

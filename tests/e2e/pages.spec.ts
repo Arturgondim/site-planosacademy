@@ -13,6 +13,16 @@ test.describe('páginas internas', () => {
     await expect(panel.locator('.msg.user').last()).toHaveText('Tenho dúvidas sobre a Jornada do Líder.');
   });
 
+  for (const path of ['/', '/jornada-do-lider']) {
+    test(`${path} não mostra preço da Jornada`, async ({ page }) => {
+      await page.goto(path);
+      const body = page.locator('body');
+      await expect(body).not.toContainText('R$');
+      await expect(body).not.toContainText('à vista');
+      await expect(body).not.toContainText('Investimento');
+    });
+  }
+
   test('Privacidade cita OpenAI, Supabase, prazo de retenção e CNPJ, sem o antigo cartão de contato', async ({ page }) => {
     await page.goto('/privacidade');
     const body = page.locator('main');

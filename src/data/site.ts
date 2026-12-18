@@ -63,9 +63,6 @@ export const SITE = {
     { name: 'Rose Scofield', role: 'Gerente administrativa e controladoria', company: 'N&A Consultants & Associates' },
   ] satisfies Testimonial[],
   jornada: {
-    installments: '12x R$ 146,10',
-    cash: 'R$ 1.497', // TODO-CONTEUDO: checkout cobra R$ 1.500 — confirmar
-    cashProvisional: true,
     hours: '≈ 20 horas',
     guaranteeDays: 7,
   },

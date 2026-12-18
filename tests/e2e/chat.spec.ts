@@ -15,12 +15,12 @@ const panel = (page: Page) => page.getByRole('dialog', { name: 'Assistente Plano
 
 test.describe('assistente', () => {
   test('sugestão abre o painel e mostra pergunta e resposta', async ({ page }) => {
-    await mockChat(page, { body: 'A Jornada custa 12x de R$ 146,10.' });
+    await mockChat(page, { body: 'A Jornada do Líder tem cerca de 20 horas.' });
     await page.goto('/');
     await page.locator('.hero .chips').getByRole('button', { name: 'Quanto custa?' }).click();
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).locator('.msg.user').last()).toHaveText('Quanto custa?');
-    await expect(panel(page).locator('.msg.model').last()).toContainText('146,10');
+    await expect(panel(page).locator('.msg.model').last()).toContainText('20 horas');
   });
 
   test('campo fica desabilitado enquanto a resposta chega', async ({ page }) => {
