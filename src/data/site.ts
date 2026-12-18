@@ -29,6 +29,7 @@ export const SITE = {
     academia: 'Olá! Gostaria de solicitar uma proposta da Planos Academy para a minha empresa.',
     jornada: 'Olá! Tenho interesse na Jornada do Líder.',
     geral: 'Olá! Vim pelo site da Planos Academy.',
+    assistente: 'Olá! Vim pelo assistente do site da Planos Academy e gostaria de falar com um consultor.',
   },
   // TODO-CONTEUDO: números a confirmar (o site antigo se contradiz).
   stats: [

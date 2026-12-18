@@ -1,6 +1,5 @@
 ---
 import { SITE } from '../../data/site';
-import { whatsappUrl } from '../../lib/whatsapp';
 import AssistantIcon from '../AssistantIcon.astro';
 const chips = ['Como funciona a Planos Academy?', 'Quanto custa?', 'É presencial ou online?', 'Quanto tempo dura?'];
 ---
@@ -11,7 +10,7 @@ const chips = ['Como funciona a Planos Academy?', 'Quanto custa?', 'É presencia
     <h1 class="serif split">Líderes não nascem prontos. <i>Eles são desenvolvidos.</i></h1>
     <p class="lead fade">Programas de liderança presenciais e online que transformam gestores em líderes, com resultado medido no dia a dia da sua empresa.</p>
     <div class="ctas fade" style="animation-delay:1.2s">
-      <a class="btn btn-p" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="topo">Quero a Planos Academy na minha empresa →</a>
+      <a class="btn btn-p" href="#" role="button" data-open-chat data-q="Quero a Planos Academy na minha empresa." data-cta="topo">Quero a Planos Academy na minha empresa →</a>
       <a class="btn btn-g" href="/jornada-do-lider">Conhecer a Jornada do Líder</a>
     </div>
     <div class="ask fade" style="animation-delay:1.5s">

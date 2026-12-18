@@ -16,22 +16,24 @@ test.describe('layout comum', () => {
     await expect(legal.getByRole('link', { name: 'Termos de uso' })).toHaveAttribute('href', '/termos');
   });
 
-  test('botão flutuante do WhatsApp aponta para o número oficial', async ({ page }) => {
-    await page.goto('/');
-    const href = await page.locator('a[data-wa="flutuante"]').getAttribute('href');
-    expect(href?.startsWith('https://wa.me/5571999633980')).toBe(true);
-  });
-
   test('demonstração fica fora do Google', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   });
 
-  test('não há balão de boas-vindas: só os botões do assistente e do WhatsApp', async ({ page }) => {
+  test('não há balão de boas-vindas nem botão flutuante do WhatsApp: só o do assistente', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(4500);
     await expect(page.locator('.float .chatcard')).toHaveCount(0);
     await expect(page.getByText('Quer desenvolver os líderes da sua empresa?')).toHaveCount(0);
     await expect(page.locator('.fab.bot')).toBeVisible();
+    await expect(page.locator('.float a[href*="wa.me"]')).toHaveCount(0);
   });
+
+  for (const path of ['/', '/jornada-do-lider', '/privacidade']) {
+    test(`${path}: nenhum link direto para o WhatsApp antes de falar com o agente`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+    });
+  }
 });

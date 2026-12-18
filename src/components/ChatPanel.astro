@@ -1,8 +1,5 @@
 ---
-import { SITE } from '../data/site';
-import { whatsappUrl } from '../lib/whatsapp';
 import AssistantIcon from './AssistantIcon.astro';
-import { LEAD_CONSENT_TEXT } from '../lib/agents/prompts';
 ---
 <div class="chat" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-title" hidden>
   <header class="head">
@@ -17,21 +14,8 @@ import { LEAD_CONSENT_TEXT } from '../lib/agents/prompts';
     <textarea id="chat-input" rows="1" maxlength="1000" placeholder="Escreva sua dúvida…" aria-label="Sua mensagem"></textarea>
     <button class="send" type="submit" aria-label="Enviar">↑</button>
   </form>
-  <a class="foot" href={whatsappUrl(SITE.waMessages.geral)} target="_blank" rel="noopener" data-wa="assistente">Falar com um consultor no WhatsApp</a>
   <p class="disc">Respostas geradas por IA a partir de informações da Planos. <a href="/privacidade">Privacidade</a></p>
 </div>
-
-<template id="lead-template">
-  <div class="lead">
-    <p>Se quiser, deixe seus dados para o consultor já saber quem é você (tudo opcional):</p>
-    <label>Nome<input name="nome" autocomplete="name" maxlength="80" /></label>
-    <label>Empresa<input name="empresa" autocomplete="organization" maxlength="80" /></label>
-    <label>Nº de líderes<input name="lideres" inputmode="numeric" maxlength="10" /></label>
-    <label class="consent"><input type="checkbox" name="consent" /> {LEAD_CONSENT_TEXT}</label>
-    <a class="btn btn-p wa-go" target="_blank" rel="noopener" data-wa="assistente">Abrir WhatsApp</a>
-    <a class="skip" target="_blank" rel="noopener" data-wa="assistente">Pular e ir direto</a>
-  </div>
-</template>
 
 <style>
   .chat {
@@ -55,24 +39,14 @@ import { LEAD_CONSENT_TEXT } from '../lib/agents/prompts';
   .list :global(.typing i) { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #8dc63f; animation: bd 1s infinite; }
   .list :global(.typing i:nth-child(2)) { animation-delay: .15s; } .list :global(.typing i:nth-child(3)) { animation-delay: .3s; }
   @keyframes bd { 50% { transform: translateY(-4px); opacity: .5; } }
-  .list :global(.lead) { align-self: stretch; background: #121816; border: 1px solid rgba(141,198,63,.3); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 9px; }
-  .list :global(.lead p) { margin: 0; font-size: 13px; color: var(--t2); }
-  .list :global(.lead label) { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--mute); }
-  .list :global(.lead input) { font: inherit; font-size: 15px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 10px; padding: 9px 11px; }
-  .list :global(.lead input:focus) { border-color: var(--acc); outline: none; }
-  .list :global(.lead .btn) { margin-top: 4px; }
   .privacy-notice { margin: 0 0 4px; font-size: 11.5px; line-height: 1.5; color: var(--mute); text-align: center; }
   .privacy-notice a { color: inherit; text-decoration: underline; }
-  .list :global(.lead .consent) { flex-direction: row; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.4; color: var(--t2); }
-  .list :global(.lead .consent input) { margin-top: 2px; width: 16px; height: 16px; padding: 0; accent-color: var(--acc); }
-  .list :global(.lead .skip) { text-align: center; font-size: 12px; color: var(--mute); text-decoration: underline; }
   .form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
   textarea { flex: 1; resize: none; font: inherit; font-size: 16px; background: #0b0e0d; border: 1px solid #2a332f; color: #fff; border-radius: 14px; padding: 10px 12px; max-height: 120px; }
   textarea:focus { border-color: var(--acc); outline: none; }
   textarea:disabled { opacity: .55; }
   .send { width: 44px; border-radius: 12px; border: 0; background: var(--acc); color: #0d1a05; font-weight: 800; font-size: 18px; cursor: pointer; }
   .send:disabled { opacity: .5; cursor: default; }
-  .foot { display: block; text-align: center; font-size: 13px; color: var(--acc); padding: 0 12px 4px; }
   .disc { margin: 0; text-align: center; font-size: 11px; color: var(--mute); padding: 2px 12px 10px; }
   .disc a { text-decoration: underline; }
   @media (max-width: 600px) {

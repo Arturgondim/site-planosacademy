@@ -1,6 +1,5 @@
 ---
 import { SITE } from '../data/site';
-import { whatsappUrl } from '../lib/whatsapp';
 interface Props { solid?: boolean }
 const { solid = false } = Astro.props;
 const links = [
@@ -16,9 +15,9 @@ const links = [
     <div class="menu" id="nav-menu">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
       <a href={SITE.alunoUrl} target="_blank" rel="noopener">Área do aluno</a>
-      <a class="cta mcta" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Fale com um consultor</a>
+      <a class="cta mcta" href="#" role="button" data-open-chat data-q="Quero falar com um consultor." data-cta="menu">Fale com um consultor</a>
     </div>
-    <a class="cta dcta" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Fale com um consultor</a>
+    <a class="cta dcta" href="#" role="button" data-open-chat data-q="Quero falar com um consultor." data-cta="menu">Fale com um consultor</a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
       <span></span><span></span>
     </button>

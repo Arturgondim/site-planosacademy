@@ -30,9 +30,9 @@ for (const vp of viewports) {
     test('cartão do assistente não cobre o botão principal do topo', async ({ page }) => {
       await page.goto('/');
       await page.waitForTimeout(4500);
-      const cta = page.locator('a[data-wa="topo"]');
+      const cta = page.locator('[data-cta="topo"]');
       const b = await cta.boundingBox();
-      const onTop = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('a[data-wa="topo"]') !== null, [b!.x + b!.width / 2, b!.y + b!.height / 2]);
+      const onTop = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[data-cta="topo"]') !== null, [b!.x + b!.width / 2, b!.y + b!.height / 2]);
       expect(onTop).toBe(true);
     });
 

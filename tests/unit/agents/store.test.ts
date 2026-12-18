@@ -97,17 +97,6 @@ describe('createSupabaseStore', () => {
     expect(model).toEqual({ conversation_id: 'conv-2', role: 'model', text: '(falha: This operation was aborted)', verdict: 'falha', latency_ms: 25000 });
   });
 
-  test('saveLead() inserts the lead with the consent text', async () => {
-    await createSupabaseStore(env).saveLead({ conversationId: 'conv-1', nome: 'José', empresa: 'ACME', lideres: '12', consentText: 'Autorizo' });
-    const ins = fake.calls.find((c) => c.table === 'leads')!;
-    expect(ins.args[0]).toEqual({ conversation_id: 'conv-1', nome: 'José', empresa: 'ACME', lideres: '12', consent_text: 'Autorizo' });
-  });
-
-  test('saveLead() rejects when the insert fails', async () => {
-    fake.insertError = { message: 'down' };
-    await expect(createSupabaseStore(env).saveLead({ conversationId: null, nome: 'a', empresa: '', lideres: '', consentText: 'x' })).rejects.toThrow('down');
-  });
-
   test('kb helpers list hashes, insert rows and delete by hash', async () => {
     fake.selectData = [{ hash: 'h1' }, { hash: 'h2' }];
     const store = createSupabaseStore(env);

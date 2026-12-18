@@ -39,11 +39,20 @@ test.describe('página inicial', () => {
     await expect(first).toHaveText('20.000', { timeout: 5000 });
   });
 
-  test('botão principal do topo abre WhatsApp com mensagem da Academia', async ({ page }) => {
-    await page.goto('/');
-    const href = await page.locator('a[data-wa="topo"]').getAttribute('href');
-    expect(new URL(href!).searchParams.get('text')).toBe('Olá! Gostaria de solicitar uma proposta da Planos Academy para a minha empresa.');
-  });
+  for (const [cta, q] of [
+    ['topo', 'Quero a Planos Academy na minha empresa.'],
+    ['menu', 'Quero falar com um consultor.'],
+    ['chamada-final', 'Quero uma proposta para a minha empresa.'],
+  ]) {
+    test(`botão "${cta}" abre o assistente com a pergunta certa`, async ({ page }) => {
+      await page.route('**/api/chat', (r) => r.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'ok' }));
+      await page.goto('/');
+      await page.locator(`[data-cta="${cta}"]:visible`).first().click();
+      const panel = page.getByRole('dialog', { name: 'Assistente Planos' });
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('.msg.user').last()).toHaveText(q);
+    });
+  }
 
   test('o site não chama a empresa só de "Academia"', async ({ page }) => {
     await page.goto('/');

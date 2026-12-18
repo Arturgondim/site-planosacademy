@@ -18,7 +18,6 @@ export function fakeStore(over: Partial<Store> = {}): Store {
     match: vi.fn(async () => [] as Chunk[]),
     saveTurn: vi.fn(async () => {}),
     saveFailure: vi.fn(async () => {}),
-    saveLead: vi.fn(async () => {}),
     kbHashes: vi.fn(async () => []),
     kbInsert: vi.fn(async () => {}),
     kbDelete: vi.fn(async () => {}),

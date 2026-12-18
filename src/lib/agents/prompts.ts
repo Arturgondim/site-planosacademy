@@ -63,6 +63,3 @@ export const OUT_OF_SCOPE_ANSWER = 'Posso ajudar só com assuntos da Planos Acad
 export const GREETING_ANSWER = 'Olá! Como posso ajudar?';
 
 export const SAFE_ANSWER = `Essa é uma pergunta que um dos nossos consultores responde melhor. Se quiser, ele continua a conversa com você pelo WhatsApp. ${LEAD_MARKER}`;
-
-// Texto da caixa de consentimento do cartão de contato do chat; é gravado junto com o lead.
-export const LEAD_CONSENT_TEXT = 'Autorizo a Planos Academy a guardar esses dados para retornar meu contato.';

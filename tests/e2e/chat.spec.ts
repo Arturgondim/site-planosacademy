@@ -35,22 +35,27 @@ test.describe('assistente', () => {
     await expect(input).toBeEnabled();
   });
 
-  test('marcador abre o cartão de contato e monta a mensagem do WhatsApp', async ({ page }) => {
-    await mockChat(page, { body: 'Claro! Me diga seu nome, empresa e nº de líderes. [[WHATSAPP]]' });
+  test('marcador mostra o botão do WhatsApp na própria mensagem, sem formulário', async ({ page }) => {
+    await mockChat(page, { body: 'Um consultor pode continuar com você pelo WhatsApp. [[WHATSAPP]]' });
     await page.goto('/');
     await page.locator('.fab.bot').click();
     const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
     await input.fill('Quero uma proposta');
     await input.press('Enter');
-    await expect(panel(page).locator('.lead')).toBeVisible();
+    const last = panel(page).locator('.msg.model').last();
+    await expect(last).toContainText('Um consultor pode continuar com você pelo WhatsApp.');
     await expect(panel(page)).not.toContainText('[[WHATSAPP]]');
-    await panel(page).getByLabel('Nome').fill('José');
-    await panel(page).getByLabel('Empresa').fill('Ação & Cia');
-    await panel(page).getByLabel('Nº de líderes').fill('12');
-    const href = await panel(page).getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href');
-    expect(new URL(href!).searchParams.get('text')).toBe(
-      'Olá! Sou José, da Ação & Cia. Temos cerca de 12 líderes e gostaria de saber sobre a Planos Academy.',
-    );
+    await expect(panel(page).locator('.lead, input[name="nome"]')).toHaveCount(0);
+    const href = await last.getByRole('link', { name: 'Falar com um consultor no WhatsApp' }).getAttribute('href');
+    expect(href!.startsWith('https://wa.me/5571999633980')).toBe(true);
+    expect(new URL(href!).searchParams.get('text')).toBe('Olá! Vim pelo assistente do site da Planos Academy e gostaria de falar com um consultor.');
+  });
+
+  test('antes de conversar, o painel não tem nenhum link para o WhatsApp', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).locator('a[href*="wa.me"]')).toHaveCount(0);
   });
 
   test('falha do servidor mostra alternativa pelo WhatsApp', async ({ page }) => {
@@ -138,51 +143,6 @@ test.describe('assistente', () => {
     expect(bodies[0].conversationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(bodies[1].conversationId).toBe(bodies[0].conversationId);
     expect(bodies[0].page).toBe('/');
-  });
-
-  const openLeadCard = async (page: Page) => {
-    await mockChat(page, { body: 'Claro! [[WHATSAPP]]' });
-    await page.goto('/');
-    await page.locator('.fab.bot').click();
-    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
-    await input.fill('Quero uma proposta');
-    await input.press('Enter');
-    await expect(panel(page).locator('.lead')).toBeVisible();
-  };
-
-  test('cartão de contato tem consentimento desmarcado por padrão', async ({ page }) => {
-    await openLeadCard(page);
-    const box = panel(page).getByLabel('Autorizo a Planos Academy a guardar esses dados para retornar meu contato.');
-    await expect(box).not.toBeChecked();
-  });
-
-  test('com consentimento, registra o lead e segue para o WhatsApp', async ({ page }) => {
-    const leads: any[] = [];
-    await page.route('**/api/lead', async (route) => {
-      leads.push(JSON.parse(route.request().postData() ?? '{}'));
-      await route.fulfill({ status: 204 });
-    });
-    await openLeadCard(page);
-    await panel(page).getByLabel('Nome').fill('José');
-    await panel(page).getByLabel('Autorizo a Planos Academy a guardar esses dados para retornar meu contato.').check();
-    const popup = page.waitForEvent('popup');
-    await panel(page).getByRole('link', { name: 'Abrir WhatsApp' }).click();
-    await (await popup).close();
-    await expect.poll(() => leads.length).toBe(1);
-    expect(leads[0]).toMatchObject({ consent: true, nome: 'José', empresa: '', lideres: '' });
-    expect(leads[0].conversationId).toMatch(/^[0-9a-f-]{36}$/);
-  });
-
-  test('sem consentimento, não registra o lead', async ({ page }) => {
-    const leads: any[] = [];
-    await page.route('**/api/lead', async (route) => { leads.push(1); await route.fulfill({ status: 204 }); });
-    await openLeadCard(page);
-    await panel(page).getByLabel('Nome').fill('José');
-    const popup = page.waitForEvent('popup');
-    await panel(page).getByRole('link', { name: 'Abrir WhatsApp' }).click();
-    await (await popup).close();
-    await page.waitForTimeout(500);
-    expect(leads.length).toBe(0);
   });
 
   test('abrir o painel acorda o servidor uma vez (/api/warm)', async ({ page }) => {
