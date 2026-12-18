@@ -27,14 +27,11 @@ test.describe('layout comum', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
   });
 
-  test('cartão de boas-vindas aparece e, fechado, não volta na mesma visita', async ({ page }) => {
+  test('não há balão de boas-vindas: só os botões do assistente e do WhatsApp', async ({ page }) => {
     await page.goto('/');
-    const card = page.locator('#welcome-card');
-    await expect(card).toBeVisible({ timeout: 6000 });
-    await page.getByRole('button', { name: 'Fechar mensagem' }).click();
-    await expect(card).toBeHidden();
-    await page.reload();
-    await page.waitForTimeout(3500);
-    await expect(card).toBeHidden();
+    await page.waitForTimeout(4500);
+    await expect(page.locator('.float .chatcard')).toHaveCount(0);
+    await expect(page.getByText('Quer desenvolver os líderes da sua empresa?')).toHaveCount(0);
+    await expect(page.locator('.fab.bot')).toBeVisible();
   });
 });
