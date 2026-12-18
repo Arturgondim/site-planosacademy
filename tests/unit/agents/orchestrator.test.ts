@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { classify } from '../../../src/lib/agents/orchestrator';
-import { LEAD_MARKER, specialistInstructions, SAFE_ANSWER, ALUNO_ANSWER, ORCHESTRATOR_INSTRUCTIONS } from '../../../src/lib/agents/prompts';
+import { LEAD_MARKER, specialistInstructions, SAFE_ANSWER, ORCHESTRATOR_INSTRUCTIONS } from '../../../src/lib/agents/prompts';
 import { SITE } from '../../../src/data/site';
 import { chunk, fakeLlm, usage } from './fakes';
 
@@ -67,7 +67,11 @@ describe('prompts', () => {
   test('fixed answers', () => {
     expect(LEAD_MARKER).toBe('[[WHATSAPP]]');
     expect(SAFE_ANSWER.endsWith(LEAD_MARKER)).toBe(true);
-    expect(ALUNO_ANSWER).toContain(SITE.alunoUrl);
-    expect(ALUNO_ANSWER).toContain(SITE.whatsappDisplay);
+  });
+
+  test('routes support (payment, refund, certificate), partnership and privacy questions', () => {
+    expect(ORCHESTRATOR_INSTRUCTIONS).toContain('compra, pagamento, nota fiscal, certificado, cancelamento, reembolso');
+    expect(ORCHESTRATOR_INSTRUCTIONS).toContain('especialistas ou organizações que querem criar ou distribuir cursos');
+    expect(ORCHESTRATOR_INSTRUCTIONS).toContain('privacidade e dados pessoais');
   });
 });

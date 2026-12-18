@@ -1,7 +1,7 @@
 ---
 titulo: Instituto Planos — base de atendimento
 colecao: atendimento
-revisado_em: 2026-12-17
+revisado_em: 2026-12-18
 ---
 
 <!-- Base do agente de Atendimento sobre o Instituto Planos (IP), empresa-mãe da Planos Academy.
@@ -12,12 +12,13 @@ Comentários HTML não vão para o agente. -->
 # Instituto Planos — base de atendimento
 
 ## O Instituto Planos e a Planos Academy
-- O Instituto Planos (IP) é uma consultoria baiana de empresariamento estratégico, com sede em Salvador (BA). A Planos Academy é a frente de educação corporativa do Instituto Planos.
+- O Instituto Planos (IP) é uma consultoria baiana de empresariamento estratégico, com sede em Salvador (BA), que atua desde 2005. A Planos Academy é a empresa de educação corporativa do ecossistema Instituto Planos.
+- Os serviços abaixo são do Instituto Planos. Demandas de consultoria empresarial que vão além da aprendizagem (finanças, cargos e salários, governança, planejamento) não são ofertas da Planos Academy: são avaliadas pela equipe do Instituto Planos, com quem o visitante fala pelo WhatsApp.
+- Não atribuir à Planos Academy resultados, números ou clientes do Instituto Planos.
 - Há mais de 21 anos, o Instituto Planos transforma estratégia em execução por meio da metodologia THOR, integrando pessoas, processos e resultados.
 - Missão: inspirar e desenvolver pessoas.
 - Visão: perpetuar a marca do IP como a melhor escolha em soluções empresariais humanizadas.
 - Valores: ser transparente nas relações; agir como empresário; educação pelo trabalho.
-- Números divulgados no site do Instituto Planos: mais de 20 anos de atuação, mais de 250 clientes atendidos, mais de 800 seminários realizados e mais de 24.000 participantes.
 - Site do Instituto Planos: https://institutoplanos.com
 
 ## Fundador e sócios do Instituto Planos e da Planos Academy
@@ -81,7 +82,7 @@ Comentários HTML não vão para o agente. -->
 - Experiência do Cliente: a jornada do cliente e as competências que geram fidelização e recomendação.
 - Formação de Times: confiança, clareza de papéis, comunicação eficaz e foco coletivo em resultados, com teoria aplicada e dinâmicas de grupo.
 - Palestras e Workshops: sob demanda, com temas de liderança, estratégia, finanças, comunicação e gestão de pessoas, adaptados ao momento da empresa.
-- Seminários e Treinamento: exposição interativa, dinâmicas de grupo e jogos empresariais; o Instituto Planos já realizou mais de 800 seminários.
+- Seminários e Treinamento: exposição interativa, dinâmicas de grupo e jogos empresariais.
 - Programa Jovens Empresários: acelera a maturidade de jovens de alto potencial com autoconhecimento, visão estratégica, gestão de pessoas e tomada de decisão.
 - Programas Customizados: trilha formativa desenhada a partir de um diagnóstico de necessidades da empresa, com acompanhamento na implantação.
 
