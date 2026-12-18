@@ -31,12 +31,20 @@ describe('tom', () => {
     expect(BASE_RULES).not.toContain('Você quer saber para você ou para a sua empresa?');
     expect(BASE_RULES).toContain('Não suponha que o visitante tem empresa');
   });
+  test('pergunta sobre a própria Planos (a empresa de vocês, quem são) é respondida direto', () => {
+    expect(BASE_RULES).toContain('Perguntas sobre a própria Planos (como funciona a empresa de vocês, quem são, história) são respondidas direto');
+  });
   test('ao saber para quem é, indica o programa ("O projeto mais indicado para você é…")', () => {
     expect(BASE_RULES).toContain('O projeto mais indicado para você é a Jornada do Líder');
     expect(BASE_RULES).toContain('O projeto mais indicado para a sua empresa é a Academia na sua Empresa');
   });
   test('não cita prazo de resposta dos treinadores sem ser perguntado', () => {
     expect(BASE_RULES).toContain('Não cite o prazo de resposta dos treinadores');
+  });
+  test('resposta informativa termina com um convite curto e variado para continuar, sem empurrar o consultor', () => {
+    expect(BASE_RULES).toContain('termine com uma pergunta curta e natural ligada ao assunto');
+    expect(BASE_RULES).toContain('não repita um convite já usado na conversa');
+    expect(BASE_RULES).toContain('Só ofereça o consultor ou o WhatsApp quando o assunto pedir');
   });
   test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
     expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
