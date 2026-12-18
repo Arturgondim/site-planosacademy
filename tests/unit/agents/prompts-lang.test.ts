@@ -38,6 +38,11 @@ describe('tom', () => {
   test('não cita prazo de resposta dos treinadores sem ser perguntado', () => {
     expect(BASE_RULES).toContain('Não cite o prazo de resposta dos treinadores');
   });
+  test('resposta informativa termina com um convite curto e variado para continuar, sem empurrar o consultor', () => {
+    expect(BASE_RULES).toContain('termine com uma pergunta curta e natural ligada ao assunto');
+    expect(BASE_RULES).toContain('não repita um convite já usado na conversa');
+    expect(BASE_RULES).toContain('Só ofereça o consultor ou o WhatsApp quando o assunto pedir');
+  });
   test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
     expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
   });
