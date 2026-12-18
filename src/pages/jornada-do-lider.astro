@@ -87,9 +87,9 @@ const faq = [
         </div>
       </div>
       <div class="glass r d1" id="oferta">
-        <small>Investimento</small>
-        <div class="price serif"><span>12x</span> R$ 146,10</div>
-        <div class="alt">ou {j.cash} à vista</div>
+        <small>Formação online</small>
+        <div class="price serif">{j.hours}</div>
+        <div class="alt">de jornada, com mentores e suporte</div>
         <a class="btn btn-p" href={SITE.checkoutUrl} target="_blank" rel="noopener">Iniciar minha jornada →</a>
         <div class="guar">✓ {j.guaranteeDays} dias de garantia incondicional</div>
         <a class="wa" href="#" role="button" data-open-chat data-q="Tenho dúvidas sobre a Jornada do Líder." data-cta="jornada">Prefere conversar antes? Fale com o assistente</a>
@@ -143,7 +143,6 @@ const faq = [
   .glass { background: rgba(16,22,20,.7); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.14); border-radius: 28px; padding: 38px; box-shadow: 0 30px 80px #0008; position: sticky; top: 110px; }
   .glass small { color: var(--mute); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
   .price { font-size: 58px; letter-spacing: -.03em; margin: 12px 0 4px; }
-  .price span { font-size: 20px; color: var(--t2); }
   .alt { color: var(--t2); font-size: 15px; margin-bottom: 26px; }
   .glass .btn { width: 100%; }
   .guar { text-align: center; color: var(--mute); font-size: 13px; margin-top: 16px; }

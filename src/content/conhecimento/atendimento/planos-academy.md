@@ -116,7 +116,7 @@ Palavras-chave: jornada do líder, aprender a liderar, primeira liderança, líd
 - Já sou gestor. Faz sentido? A jornada também é direcionada a quem quer evoluir sua atuação com pessoas e resultados.
 - É um curso de pós-graduação? A oferta é uma jornada de desenvolvimento profissional. Não há confirmação pública de titulação acadêmica.
 - Posso conversar com treinadores? Consulte as condições vigentes de suporte na seção "Suporte e garantia da Jornada do Líder".
-- Quanto custa? Consulte "Condições comerciais da Jornada do Líder" e a página de compra. Não use preço divergente da oferta vigente.
+- Quanto custa? O investimento e as condições aparecem na página oficial de compra; o assistente não informa valores.
 
 ## Cursos avulsos e trilhas na plataforma
 <!-- B2C-02 -->
@@ -161,7 +161,7 @@ Sim. A Jornada do Líder é uma formação divulgada para profissionais. O catá
 Qual é seu principal objetivo agora: começar a liderar, evoluir na gestão ou desenvolver outra competência? Assim posso orientar com opções confirmadas.
 
 **Qual é o valor da Jornada? / Tem parcelamento?**
-Consulte as condições atualizadas na página oficial de compra. Se houver parcela válida na entrada dinâmica, informe-a com o total.
+O investimento e as condições de pagamento aparecem na página oficial de compra: https://pay.herospark.com/jornada-do-lider-63707
 
 **Tem desconto, cupom, bolsa ou condição corporativa?**
 Não posso oferecer um desconto não divulgado. Posso encaminhar a equipe para verificar condições vigentes ou uma contratação empresarial.

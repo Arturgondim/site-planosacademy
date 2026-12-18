@@ -9,13 +9,13 @@ revisado_em: 2026-12-18
 # Planos Academy — condições, canais e suporte
 
 ## Como tratar condições comerciais
-Estas entradas são informativas e devem ser revalidadas separadamente das descrições estáveis. A proposta formal ou página de compra vigente prevalece. Se não houver condição atual confirmada, não cotar.
+O assistente não informa preços, valores, parcelas, descontos nem condições de pagamento de nenhum produto. Para a Jornada do Líder, o investimento e as condições aparecem na página oficial de compra. Para empresas, o investimento é definido em proposta sob medida, feita por um consultor.
 
 ## Condições comerciais da Jornada do Líder
 <!-- DIN-01 -->
-**Situação:** parcelamento publicado em ambos: 12 parcelas de R$ 146,10 no cartão (total de R$ 1.753,20). O checkout informa acréscimo no parcelamento. O valor à vista não está consolidado entre as páginas: não informar valor à vista; indicar o checkout oficial ou a equipe. Não afirmar que o parcelamento é sem juros. Ao citar o parcelamento, citar também o total de R$ 1.753,20 e que há acréscimo.
-**Resposta sugerida:** “Você pode conferir o investimento atualizado e as condições de pagamento na página oficial de compra (https://pay.herospark.com/jornada-do-lider-63707). Se preferir, nossa equipe pode esclarecer as condições antes de você se inscrever.”
-**Regra:** se a entrada dinâmica estiver desatualizada, não apresentar números, nem mesmo o parcelamento.
+O investimento e as formas de pagamento da Jornada do Líder estão na página oficial de compra: https://pay.herospark.com/jornada-do-lider-63707
+**Resposta sugerida:** “Você confere o investimento e as condições de pagamento na página oficial de compra: https://pay.herospark.com/jornada-do-lider-63707. Se preferir, um consultor tira suas dúvidas antes da inscrição.”
+Não citar valores, parcelas ou descontos, nem oferecer contar esses valores.
 
 ## Suporte e garantia da Jornada do Líder
 <!-- DIN-02 -->

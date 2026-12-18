@@ -11,9 +11,9 @@ import { SITE } from '../../data/site';
       <div class="feat r"><span>{SITE.jornada.hours} de jornada</span><span>Acesso aos mentores</span><span>Suporte por WhatsApp</span></div>
     </div>
     <div class="glass r d2">
-      <small>Investimento</small>
-      <div class="price"><span>12x</span> R$ 146,10</div>
-      <div class="alt">ou {SITE.jornada.cash} à vista</div>
+      <small>Formação online</small>
+      <div class="price">{SITE.jornada.hours}</div>
+      <div class="alt">de jornada, com mentores e suporte</div>
       <a class="btn btn-p" href="/jornada-do-lider">Conhecer a Jornada →</a>
       <div class="guar">✓ {SITE.jornada.guaranteeDays} dias de garantia incondicional</div>
     </div>
@@ -33,7 +33,6 @@ import { SITE } from '../../data/site';
   .glass { background: rgba(16,22,20,.55); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.14); border-radius: 28px; padding: 38px; box-shadow: 0 30px 80px #0008; }
   small { color: var(--mute); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; }
   .price { font-family: var(--serif); font-weight: 300; font-size: 58px; letter-spacing: -.03em; margin: 12px 0 4px; }
-  .price span { font-size: 20px; color: var(--t2); }
   .alt { color: var(--t2); font-size: 15px; margin-bottom: 26px; }
   .glass .btn { width: 100%; }
   .guar { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--mute); font-size: 13px; margin-top: 16px; }
