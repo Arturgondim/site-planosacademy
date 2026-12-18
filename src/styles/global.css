@@ -1,14 +1,15 @@
 :root {
-  --bg: #0b0e0d;
-  --bg2: #101412;
-  --ink: #f1f4ef;
-  --t2: #c3cbc0;
-  --mute: #7f897f;
-  --line: #1f2623;
+  --bg: #001e4a;
+  --bg2: #00183d;
+  --ink: #f2f5fa;
+  --t2: #c6d1e2;
+  --mute: #8798b3;
+  --line: #16315d;
   --acc: #8dc63f;
-  --acc-d: #5e8f22;
-  --navy: #13284d;
-  --serif: 'Fraunces', Georgia, serif;
+  --acc-d: #437400;
+  --green: #437400; /* verde da marca (manual) */
+  --navy: #001e4a;
+  --serif: 'Outfit', 'Inter', system-ui, sans-serif; /* parecida com a Vistol Sans do manual */
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -28,7 +29,7 @@ img, video { max-width: 100%; }
 
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
 .serif { font-family: var(--serif); font-weight: 300; letter-spacing: -.02em; }
-.serif i { font-style: italic; color: var(--acc); }
+.serif i { font-style: normal; font-weight: 500; color: var(--acc); }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 12px;
   font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--acc);
@@ -40,10 +41,22 @@ img, video { max-width: 100%; }
   padding: 15px 26px; border-radius: 999px; font-weight: 600; font-size: 15px;
   transition: .3s; cursor: pointer; border: 0; font-family: var(--sans);
 }
-.btn-p { background: var(--acc); color: #0d1a05; }
+.btn-p { background: var(--acc); color: #001e4a; }
 .btn-p:hover { transform: translateY(-2px); box-shadow: 0 0 40px #8dc63f66; }
 .btn-g { border: 1px solid #ffffff40; color: #fff; background: transparent; backdrop-filter: blur(6px); }
 .btn-g:hover { border-color: var(--acc); color: var(--acc); }
+
+/* filtro azul-marinho nos vídeos de fundo: a imagem fica em tons de azul sob a sobreposição */
+video[data-bg] { filter: grayscale(1) contrast(1.08) brightness(.8); }
+
+/* faixa da marca (verde + marinho), como nas páginas do manual */
+.brand-stripe { height: 6px; background: linear-gradient(90deg, var(--green) 0 19%, #0b2f66 19% 100%); }
+
+/* formas geométricas do P da marca, como fundo decorativo */
+.geo { position: absolute; width: 330px; height: 410px; pointer-events: none; z-index: 1; opacity: .5; }
+.geo i { position: absolute; display: block; border-radius: 18px; }
+.geo i:nth-child(1) { width: 260px; height: 320px; background: linear-gradient(160deg, #0d3678, #002257); clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 88%); }
+.geo i:nth-child(2) { width: 150px; height: 190px; left: 170px; top: 210px; background: linear-gradient(160deg, #4f8a06, var(--green)); clip-path: polygon(0 14%, 100% 0, 100% 86%, 0 100%); opacity: .8; }
 
 /* grão de filme */
 body::after {
@@ -60,7 +73,7 @@ body::after {
 @keyframes up { to { opacity: 1; transform: none; } }
 
 /* ícone do assistente: balão com faísca + borda girando */
-.bub { border-radius: 50%; position: relative; display: grid; place-items: center; background: #0f1614; flex: none; }
+.bub { border-radius: 50%; position: relative; display: grid; place-items: center; background: #00183d; flex: none; }
 .bub::before {
   content: ""; position: absolute; inset: -2px; border-radius: 50%;
   background: conic-gradient(#8dc63f, transparent 40%, #8dc63f 60%, transparent);

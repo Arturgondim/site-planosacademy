@@ -62,6 +62,9 @@ export const SITE = {
     { name: 'Diogo Mesquita', role: 'Empresário e médico' },
     { name: 'Rose Scofield', role: 'Gerente administrativa e controladoria', company: 'N&A Consultants & Associates' },
   ] satisfies Testimonial[],
+  // v2: o widget do assistente aparece só no visual, sem chamar o agente.
+  chatDemo: true,
+  chatDemoAnswer: 'Obrigado pela mensagem! O assistente da Planos Academy está chegando e logo vai responder por aqui.',
   jornada: {
     hours: '≈ 20 horas',
     guaranteeDays: 7,

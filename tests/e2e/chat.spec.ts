@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { SITE } from '../../src/data/site';
 
 const mockChat = (page: Page, handler: { status?: number; body?: string; delayMs?: number }) =>
   page.route('**/api/chat', async (route) => {
@@ -15,6 +16,7 @@ const panel = (page: Page) => page.getByRole('dialog', { name: 'Assistente Plano
 
 test.describe('assistente', () => {
   test('sugestão abre o painel e mostra pergunta e resposta', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { body: 'A Jornada do Líder tem cerca de 20 horas.' });
     await page.goto('/');
     await page.locator('.hero .chips').getByRole('button', { name: 'Quanto custa?' }).click();
@@ -24,6 +26,7 @@ test.describe('assistente', () => {
   });
 
   test('campo fica desabilitado enquanto a resposta chega', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { body: 'Resposta lenta', delayMs: 1500 });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -36,6 +39,7 @@ test.describe('assistente', () => {
   });
 
   test('marcador mostra o botão do WhatsApp na própria mensagem, sem formulário', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { body: 'Um consultor pode continuar com você pelo WhatsApp. [[WHATSAPP]]' });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -59,6 +63,7 @@ test.describe('assistente', () => {
   });
 
   test('falha do servidor mostra alternativa pelo WhatsApp', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { status: 503 });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -70,6 +75,7 @@ test.describe('assistente', () => {
   });
 
   test('resposta vazia mostra alternativa pelo WhatsApp, não uma falsa resposta', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { body: '' });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -82,6 +88,7 @@ test.describe('assistente', () => {
   });
 
   test('resposta longa (>1000) não quebra a pergunta seguinte', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     const bodies: string[] = [];
     await page.route('**/api/chat', async (route) => {
       bodies.push(route.request().postData() ?? '');
@@ -101,6 +108,7 @@ test.describe('assistente', () => {
   });
 
   test('limite de mensagens mostra aviso amigável', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { status: 429 });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -126,6 +134,7 @@ test.describe('assistente', () => {
   });
 
   test('envia o mesmo id de conversa e a página em mensagens seguidas', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     const bodies: any[] = [];
     await page.route('**/api/chat', async (route) => {
       bodies.push(JSON.parse(route.request().postData() ?? '{}'));
@@ -146,6 +155,7 @@ test.describe('assistente', () => {
   });
 
   test('abrir o painel acorda o servidor uma vez (/api/warm)', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     let warms = 0;
     await page.route('**/api/warm', async (route) => { warms++; await route.fulfill({ status: 204 }); });
     await page.goto('/');
@@ -159,6 +169,7 @@ test.describe('assistente', () => {
   });
 
   test('resposta demorada mostra só os pontinhos, sem texto de espera', async ({ page }) => {
+    test.skip(SITE.chatDemo, 'widget só visual: sem o agente');
     await mockChat(page, { body: 'Resposta', delayMs: 4000 });
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -178,5 +189,31 @@ test.describe('assistente', () => {
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(panel(page)).toBeHidden();
+  });
+});
+
+test.describe('widget de demonstração (v2, sem o agente)', () => {
+  test.skip(!SITE.chatDemo, 'só quando o widget está em modo demonstração');
+
+  test('botão do topo abre o widget, mostra a pergunta e o aviso, sem chamar o servidor', async ({ page }) => {
+    const calls: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/api/')) calls.push(r.url()); });
+    await page.goto('/');
+    await page.locator('[data-cta="topo"]').first().click();
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).locator('.msg.user').last()).toHaveText('Quero a Planos Academy na minha empresa.');
+    await expect(panel(page).locator('.msg.model').last()).toHaveText(SITE.chatDemoAnswer);
+    await expect(panel(page).getByRole('textbox', { name: 'Sua mensagem' })).toBeEnabled();
+    expect(calls).toEqual([]);
+  });
+
+  test('mensagem digitada também recebe o aviso, sem link para o WhatsApp', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
+    await input.fill('Olá');
+    await input.press('Enter');
+    await expect(panel(page).locator('.msg.model').last()).toHaveText(SITE.chatDemoAnswer);
+    await expect(panel(page).locator('a[href*="wa.me"]')).toHaveCount(0);
   });
 });

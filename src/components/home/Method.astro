@@ -2,7 +2,7 @@
 const segs = [
   { p: 70, o: 0, color: '#8dc63f' },
   { p: 20, o: 70, color: '#3f5f9a' },
-  { p: 10, o: 90, color: '#c3cbc0' },
+  { p: 10, o: 90, color: '#c6d1e2' },
 ];
 ---
 <section class="method" id="metodo">
@@ -21,7 +21,7 @@ const segs = [
     </div>
     <div class="ring r" id="ring" role="img" aria-label="Modelo 70/20/10: 70% prática, 20% troca com mentores, 10% conteúdo formal">
       <svg viewBox="0 0 300 300">
-        <circle cx="150" cy="150" r="120" stroke="#1d2421" />
+        <circle cx="150" cy="150" r="120" stroke="#12305c" />
         {segs.map((s) => <circle class="seg" cx="150" cy="150" r="120" stroke={s.color} data-p={s.p} data-o={s.o} />)}
       </svg>
       <div class="center"><b>70<i>/</i>20<i>/</i>10</b><small>modelo de aprendizagem</small></div>

@@ -81,6 +81,16 @@ export function initChat(): void {
     const out = bubble('model');
     out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span>';
 
+    // v2: só o visual do widget. Mostra um aviso fixo e não chama o servidor.
+    if (SITE.chatDemo) {
+      await new Promise((r) => setTimeout(r, 900));
+      out.textContent = SITE.chatDemoAnswer;
+      history.pop();
+      setBusy(false);
+      scrollDown();
+      return;
+    }
+
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -125,7 +135,7 @@ export function initChat(): void {
 
   const open = (question?: string) => {
     panel.hidden = false;
-    warmUp();
+    if (!SITE.chatDemo) warmUp();
     document.dispatchEvent(new CustomEvent('pa:chat-open'));
     if (question) ask(question);
     else input.focus();
