@@ -49,7 +49,7 @@ test.describe('assistente', () => {
     await panel(page).getByLabel('Nº de líderes').fill('12');
     const href = await panel(page).getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href');
     expect(new URL(href!).searchParams.get('text')).toBe(
-      'Olá! Sou José, da Ação & Cia. Temos cerca de 12 líderes e gostaria de saber sobre a Academia.',
+      'Olá! Sou José, da Ação & Cia. Temos cerca de 12 líderes e gostaria de saber sobre a Planos Academy.',
     );
   });
 

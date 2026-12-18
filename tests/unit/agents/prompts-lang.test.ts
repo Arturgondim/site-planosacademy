@@ -46,6 +46,9 @@ describe('tom', () => {
     expect(BASE_RULES).toContain('não repita um convite já usado na conversa');
     expect(BASE_RULES).toContain('Só ofereça o consultor ou o WhatsApp quando o assunto pedir');
   });
+  test('chama a empresa de "Planos Academy", nunca só de "Academia"', () => {
+    expect(BASE_RULES).toContain('Chame a empresa de "Planos Academy", nunca só de "Academia"');
+  });
   test('o cumprimento é só "Olá! Como posso ajudar?"', () => {
     expect(GREETING_ANSWER).toBe('Olá! Como posso ajudar?');
   });
