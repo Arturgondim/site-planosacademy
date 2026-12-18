@@ -31,6 +31,9 @@ describe('tom', () => {
     expect(BASE_RULES).not.toContain('Você quer saber para você ou para a sua empresa?');
     expect(BASE_RULES).toContain('Não suponha que o visitante tem empresa');
   });
+  test('pergunta sobre a própria Planos (a empresa de vocês, quem são) é respondida direto', () => {
+    expect(BASE_RULES).toContain('Perguntas sobre a própria Planos (como funciona a empresa de vocês, quem são, história) são respondidas direto');
+  });
   test('ao saber para quem é, indica o programa ("O projeto mais indicado para você é…")', () => {
     expect(BASE_RULES).toContain('O projeto mais indicado para você é a Jornada do Líder');
     expect(BASE_RULES).toContain('O projeto mais indicado para a sua empresa é a Academia na sua Empresa');
