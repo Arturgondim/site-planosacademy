@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import { runTurn } from '../../../src/lib/agents/pipeline';
-import { ALUNO_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from '../../../src/lib/agents/prompts';
+import { ALUNO_ANSWER, GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from '../../../src/lib/agents/prompts';
 import { chunk, fakeLlm, fakeStore, usage } from './fakes';
 
 const history = [{ role: 'user' as const, text: 'Quanto custa a Academia?' }];
@@ -23,6 +23,16 @@ function scripted(o: { intent?: string; verdicts?: Array<boolean | Error>; answe
 const clock = () => { let t = 1000; return () => (t += 500); };
 
 describe('runTurn', () => {
+  test('a bare greeting gets "Olá! Como posso ajudar?" at once, without any model or search', async () => {
+    const llm = scripted();
+    const store = fakeStore();
+    const r = await runTurn({ llm, store }, [{ role: 'user', text: 'olá' }]);
+    expect(r).toMatchObject({ text: GREETING_ANSWER, intent: 'saudacao', agent: 'fixo', verdict: 'sem_revisao', attempts: 0, chunkIds: [] });
+    expect(llm.json).not.toHaveBeenCalled();
+    expect(llm.embed).not.toHaveBeenCalled();
+    expect(store.match).not.toHaveBeenCalled();
+  });
+
   test('aluno gets the fixed answer without a specialist or a review', async () => {
     const llm = scripted({ intent: 'aluno' });
     const r = await runTurn({ llm, store: fakeStore() }, history);
@@ -52,6 +62,16 @@ describe('runTurn', () => {
     await runTurn({ llm, store }, followUp);
     expect(llm.embed).toHaveBeenCalledWith('consulta', undefined);
     expect(store.match).toHaveBeenCalledWith(expect.anything(), ['comercial', 'atendimento'], 6);
+  });
+
+  test('the reviewer gets the earlier messages of the conversation', async () => {
+    const llm = scripted();
+    const followUp = [...history, { role: 'model' as const, text: 'Qual o desafio?' }, { role: 'user' as const, text: 'coordenação' }];
+    await runTurn({ llm, store: fakeStore() }, followUp);
+    const rev = llm.json.mock.calls.find((c: any[]) => c[0].name !== 'roteamento')![0];
+    expect(JSON.parse(rev.input).conversa).toEqual([
+      { autor: 'visitante', texto: 'Quanto custa a Academia?' }, { autor: 'assistente', texto: 'Qual o desafio?' },
+    ]);
   });
 
   test('records how long each stage took', async () => {

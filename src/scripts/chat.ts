@@ -31,9 +31,6 @@ function warmUp(): void {
   fetch('/api/warm', { method: 'GET', cache: 'no-store' }).catch(() => {});
 }
 
-// Mensagens mostradas enquanto a resposta não chega (a resposta leva alguns segundos: busca, redação e revisão).
-const PROGRESS: Array<[number, string]> = [[2500, 'Consultando a base da Planos…'], [10_000, 'Só mais um instante…']];
-
 export function initChat(): void {
   const panel = document.getElementById('chat-panel');
   const list = document.getElementById('chat-list');
@@ -106,11 +103,7 @@ export function initChat(): void {
     history.push({ role: 'user', text: q });
     setBusy(true);
     const out = bubble('model');
-    out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span><span class="progress"></span>';
-    const timers = PROGRESS.map(([ms, label]) => setTimeout(() => {
-      const p = out.querySelector('.progress');
-      if (p) p.textContent = label;
-    }, ms));
+    out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span>';
 
     try {
       const res = await fetch('/api/chat', {
@@ -148,7 +141,6 @@ export function initChat(): void {
       out.append(document.createElement('br'), waButton('Continuar no WhatsApp'));
       history.pop();
     } finally {
-      timers.forEach(clearTimeout);
       setBusy(false);
       scrollDown();
     }

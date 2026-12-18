@@ -105,6 +105,13 @@ test.describe('assistente', () => {
     await expect(panel(page).locator('.msg.model').last()).toContainText('Muitas mensagens em pouco tempo');
   });
 
+  test('painel abre sem mensagem pré-definida do assistente', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.fab.bot').click();
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).locator('.msg.model')).toHaveCount(0);
+  });
+
   test('painel mostra o aviso de privacidade com link', async ({ page }) => {
     await page.goto('/');
     await page.locator('.fab.bot').click();
@@ -191,15 +198,18 @@ test.describe('assistente', () => {
     expect(warms).toBe(1);
   });
 
-  test('resposta demorada mostra que está consultando a base', async ({ page }) => {
+  test('resposta demorada mostra só os pontinhos, sem texto de espera', async ({ page }) => {
     await mockChat(page, { body: 'Resposta', delayMs: 4000 });
     await page.goto('/');
     await page.locator('.fab.bot').click();
     const input = panel(page).getByRole('textbox', { name: 'Sua mensagem' });
     await input.fill('Olá');
     await input.press('Enter');
-    await expect(panel(page).locator('.msg.model').last()).toContainText('Consultando a base da Planos', { timeout: 3500 });
-    await expect(panel(page).locator('.msg.model').last()).toHaveText('Resposta');
+    const last = panel(page).locator('.msg.model').last();
+    await expect(last.locator('.typing')).toBeVisible();
+    await page.waitForTimeout(3000);
+    await expect(last).toHaveText('');
+    await expect(last).toHaveText('Resposta');
   });
 
   test('Esc fecha o painel', async ({ page }) => {

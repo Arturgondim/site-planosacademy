@@ -10,7 +10,7 @@ export type Chunk = { id: string; collection: Collection; source: string; conten
 
 export type TurnResult = {
   text: string;
-  intent: Intent;
+  intent: Intent | 'saudacao';
   agent: SpecialistName | 'fixo';
   chunkIds: string[];
   verdict: 'aprovado' | 'reprovado' | 'erro' | 'sem_revisao';

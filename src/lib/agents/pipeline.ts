@@ -1,6 +1,7 @@
 import { review } from './guardian';
 import { classify } from './orchestrator';
-import { ALUNO_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from './prompts';
+import { isGreeting } from './greeting';
+import { ALUNO_ANSWER, GREETING_ANSWER, OUT_OF_SCOPE_ANSWER, SAFE_ANSWER } from './prompts';
 import { answer, pickFor, retrieve, retrieveAll } from './specialists';
 import type { Store } from './store';
 import type { ChatMessage, Llm, SpecialistName, TurnResult, Usage } from './types';
@@ -25,6 +26,9 @@ export async function runTurn(
     try { return await f(); } finally { timings[stage] += Math.round(performance.now() - t0); }
   };
   const lastUser = [...history].reverse().find((m) => m.role === 'user')?.text ?? '';
+  if (isGreeting(lastUser)) {
+    return { text: GREETING_ANSWER, intent: 'saudacao', agent: 'fixo', chunkIds: [], verdict: 'sem_revisao', attempts: 0, usage, latencyMs: now() - start, timings };
+  }
 
   // Na primeira pergunta, o texto do visitante já serve para a busca: ela roda junto com o Orquestrador.
   // Nas seguintes ("e quanto custa?"), a busca espera a pergunta reescrita pelo Orquestrador.
@@ -52,7 +56,7 @@ export async function runTurn(
     usage.push(a.usage);
     let v: Awaited<ReturnType<typeof review>>;
     try {
-      v = await timed('guardiao', () => review(deps.llm, { question: lastUser, answer: a.text, chunks }, signal));
+      v = await timed('guardiao', () => review(deps.llm, { question: lastUser, answer: a.text, chunks, conversation: history.slice(0, -1) }, signal));
     } catch (err) {
       if (signal?.aborted) throw err;
       return done({ text: SAFE_ANSWER, agent, chunkIds, verdict: 'erro', attempts: attempt });
