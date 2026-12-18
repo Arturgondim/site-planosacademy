@@ -2,7 +2,7 @@
 import { SITE } from '../../data/site';
 import { whatsappUrl } from '../../lib/whatsapp';
 import AssistantIcon from '../AssistantIcon.astro';
-const chips = ['Como funciona a Academia?', 'Quanto custa?', 'É presencial ou online?', 'Quanto tempo dura?'];
+const chips = ['Como funciona a Planos Academy?', 'Quanto custa?', 'É presencial ou online?', 'Quanto tempo dura?'];
 ---
 <header class="hero">
   <video data-bg autoplay muted loop playsinline preload="metadata" poster={SITE.videos.hero.poster} src={SITE.videos.hero.src} aria-hidden="true"></video>
@@ -11,7 +11,7 @@ const chips = ['Como funciona a Academia?', 'Quanto custa?', 'É presencial ou o
     <h1 class="serif split">Líderes não nascem prontos. <i>Eles são desenvolvidos.</i></h1>
     <p class="lead fade">Programas de liderança presenciais e online que transformam gestores em líderes, com resultado medido no dia a dia da sua empresa.</p>
     <div class="ctas fade" style="animation-delay:1.2s">
-      <a class="btn btn-p" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="topo">Quero uma Academia na minha empresa →</a>
+      <a class="btn btn-p" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="topo">Quero a Planos Academy na minha empresa →</a>
       <a class="btn btn-g" href="/jornada-do-lider">Conhecer a Jornada do Líder</a>
     </div>
     <div class="ask fade" style="animation-delay:1.5s">
@@ -63,7 +63,7 @@ const chips = ['Como funciona a Academia?', 'Quanto custa?', 'É presencial ou o
 </style>
 
 <script>
-  const qs = ['Como montar uma Academia de liderança na minha empresa?', 'Qual a diferença entre presencial e online?', 'A Jornada do Líder serve para gestores novos?'];
+  const qs = ['Como levar a Planos Academy para a minha empresa?', 'Qual a diferença entre presencial e online?', 'A Jornada do Líder serve para gestores novos?'];
   const el = document.getElementById('typed');
   if (el) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {

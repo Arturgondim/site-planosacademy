@@ -42,6 +42,12 @@ test.describe('página inicial', () => {
   test('botão principal do topo abre WhatsApp com mensagem da Academia', async ({ page }) => {
     await page.goto('/');
     const href = await page.locator('a[data-wa="topo"]').getAttribute('href');
-    expect(new URL(href!).searchParams.get('text')).toBe('Olá! Gostaria de solicitar uma proposta de Academia empresarial.');
+    expect(new URL(href!).searchParams.get('text')).toBe('Olá! Gostaria de solicitar uma proposta da Planos Academy para a minha empresa.');
+  });
+
+  test('o site não chama a empresa só de "Academia"', async ({ page }) => {
+    await page.goto('/');
+    const text = (await page.locator('body').innerText()).replace(/Planos Academy|Academia na sua Empresa/gi, '');
+    expect(text).not.toMatch(/\bAcademia\b/i);
   });
 });
