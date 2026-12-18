@@ -1,9 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../data/site';
-import { whatsappUrl } from '../lib/whatsapp';
 const j = SITE.jornada;
-const waJornada = whatsappUrl(SITE.waMessages.jornada);
 const faq = [
   { q: 'Como funciona o suporte?', a: 'O suporte técnico é feito pelo WhatsApp, em horário comercial.' },
   { q: 'Consigo tirar dúvidas com os treinadores?', a: 'Sim. Você tem acesso aos treinadores, com resposta em até 48 horas.' },
@@ -19,7 +17,7 @@ const faq = [
       <p class="fade">Sua jornada completa para revelar o melhor líder que você pode ser.</p>
       <div class="ctas fade" style="animation-delay:1.1s">
         <a class="btn btn-p" href={SITE.checkoutUrl} target="_blank" rel="noopener">Iniciar minha jornada →</a>
-        <a class="btn btn-g" href={waJornada} target="_blank" rel="noopener" data-wa="jornada">Tirar dúvidas no WhatsApp</a>
+        <a class="btn btn-g" href="#" role="button" data-open-chat data-q="Tenho dúvidas sobre a Jornada do Líder." data-cta="jornada">Tirar dúvidas com o assistente</a>
       </div>
     </div>
   </header>
@@ -46,7 +44,7 @@ const faq = [
         <div class="get r d2"><span class="big serif">{j.guaranteeDays} dias</span><p>de garantia: não gostou, pede o reembolso pelo WhatsApp.</p></div>
       </div>
       {/* TODO-CONTEUDO: lista real dos módulos (hoje só existe em imagem no site antigo) */}
-      <div class="soon r"><b>Módulos da jornada</b><p>O conteúdo detalhado de cada módulo será publicado em breve. Quer saber agora? <a href={waJornada} target="_blank" rel="noopener" data-wa="jornada">Pergunte no WhatsApp</a> ou ao assistente.</p></div>
+      <div class="soon r"><b>Módulos da jornada</b><p>O conteúdo detalhado de cada módulo será publicado em breve. Quer saber agora? <a href="#" role="button" data-open-chat data-q="Quais são os módulos da Jornada do Líder?" data-cta="jornada">Pergunte ao assistente</a> ou ao assistente.</p></div>
     </div>
   </section>
 
@@ -94,7 +92,7 @@ const faq = [
         <div class="alt">ou {j.cash} à vista</div>
         <a class="btn btn-p" href={SITE.checkoutUrl} target="_blank" rel="noopener">Iniciar minha jornada →</a>
         <div class="guar">✓ {j.guaranteeDays} dias de garantia incondicional</div>
-        <a class="wa" href={waJornada} target="_blank" rel="noopener" data-wa="jornada">Prefere conversar antes? Fale no WhatsApp</a>
+        <a class="wa" href="#" role="button" data-open-chat data-q="Tenho dúvidas sobre a Jornada do Líder." data-cta="jornada">Prefere conversar antes? Fale com o assistente</a>
       </div>
     </div>
   </section>

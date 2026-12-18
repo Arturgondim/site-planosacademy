@@ -7,17 +7,19 @@ test.describe('páginas internas', () => {
     await expect(page.locator('details')).toHaveCount(3);
     await expect(page.locator('body')).toContainText('7 dias');
     await expect(page.locator('body')).not.toContainText('Módulo 1');
-    const wa = await page.locator('a[data-wa="jornada"]').first().getAttribute('href');
-    expect(new URL(wa!).searchParams.get('text')).toBe('Olá! Tenho interesse na Jornada do Líder.');
+    await page.route('**/api/chat', (r) => r.fulfill({ status: 200, contentType: 'text/plain; charset=utf-8', body: 'ok' }));
+    await page.locator('[data-cta="jornada"]').first().click();
+    const panel = page.getByRole('dialog', { name: 'Assistente Planos' });
+    await expect(panel.locator('.msg.user').last()).toHaveText('Tenho dúvidas sobre a Jornada do Líder.');
   });
 
-  test('Privacidade cita OpenAI, Supabase, prazos de retenção e CNPJ', async ({ page }) => {
+  test('Privacidade cita OpenAI, Supabase, prazo de retenção e CNPJ, sem o antigo cartão de contato', async ({ page }) => {
     await page.goto('/privacidade');
     const body = page.locator('main');
     await expect(body).toContainText('OpenAI');
     await expect(body).toContainText('Supabase');
     await expect(body).toContainText('180 dias');
-    await expect(body).toContainText('12 meses');
+    await expect(body).not.toContainText('Cartão de contato');
     await expect(body).toContainText('52.100.659/0001-13');
     await expect(body).not.toContainText('Gemini');
   });

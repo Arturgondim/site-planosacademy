@@ -1,10 +1,9 @@
 ---
 import { SITE } from '../../data/site';
-import { whatsappUrl } from '../../lib/whatsapp';
 const cards = [
-  { n: '01', title: 'Academia na sua Empresa', text: 'Uma universidade corporativa de liderança, com diagnóstico, trilhas e acompanhamento do time.', href: whatsappUrl(SITE.waMessages.academia), wa: true, video: SITE.videos.sol1 },
-  { n: '02', title: 'Jornada do Líder', text: 'Cerca de 20 horas para revelar o melhor líder que cada gestor pode ser.', href: '/jornada-do-lider', wa: false, video: SITE.videos.sol2 },
-  { n: '03', title: 'Seminários e programas', text: 'Encontros presenciais e online com consultores que já foram executivos.', href: whatsappUrl(SITE.waMessages.academia), wa: true, video: SITE.videos.sol3 },
+  { n: '01', title: 'Academia na sua Empresa', text: 'Uma universidade corporativa de liderança, com diagnóstico, trilhas e acompanhamento do time.', q: 'Como funciona a Academia na sua Empresa?', video: SITE.videos.sol1 },
+  { n: '02', title: 'Jornada do Líder', text: 'Cerca de 20 horas para revelar o melhor líder que cada gestor pode ser.', href: '/jornada-do-lider', video: SITE.videos.sol2 },
+  { n: '03', title: 'Seminários e programas', text: 'Encontros presenciais e online com consultores que já foram executivos.', q: 'Como funcionam os seminários e programas?', video: SITE.videos.sol3 },
 ];
 ---
 <section class="solutions" id="solucoes">
@@ -13,11 +12,11 @@ const cards = [
       <span class="eyebrow">Soluções</span>
       <h2 class="serif">Desenvolvimento sob medida para <i>a sua empresa</i>.</h2>
       <p>Do diagnóstico ao acompanhamento: desenhamos a trilha certa para cada nível de liderança, presencial ou online, dentro da cultura da sua organização.</p>
-      <a class="btn btn-g" href={whatsappUrl(SITE.waMessages.academia)} target="_blank" rel="noopener" data-wa="menu">Conversar com um consultor →</a>
+      <a class="btn btn-g" href="#" role="button" data-open-chat data-q="Quero falar com um consultor." data-cta="solucoes">Conversar com um consultor →</a>
     </div>
     <div class="scards">
       {cards.map((c) => (
-        <a class="scard r" href={c.href} {...(c.wa ? { target: '_blank', rel: 'noopener', 'data-wa': 'menu' } : {})}>
+        <a class="scard r" href={c.href ?? '#'} {...(c.q ? { role: 'button', 'data-open-chat': '', 'data-q': c.q, 'data-cta': 'solucoes' } : {})}>
           <video data-bg autoplay muted loop playsinline preload="none" poster={c.video.poster} src={c.video.src} aria-hidden="true"></video>
           <div class="in-c"><span class="num">{c.n}</span><h3>{c.title}</h3><p>{c.text}</p></div>
           <span class="go" aria-hidden="true">→</span>

@@ -1,5 +1,5 @@
 import { SITE } from '../data/site';
-import { buildLeadMessage, whatsappUrl } from '../lib/whatsapp';
+import { whatsappUrl } from '../lib/whatsapp';
 
 // Mesmo marcador definido no servidor (src/lib/agents/prompts.ts).
 const LEAD_MARKER = '[[WHATSAPP]]';
@@ -36,8 +36,7 @@ export function initChat(): void {
   const list = document.getElementById('chat-list');
   const form = document.getElementById('chat-form') as HTMLFormElement | null;
   const input = document.getElementById('chat-input') as HTMLTextAreaElement | null;
-  const tpl = document.getElementById('lead-template') as HTMLTemplateElement | null;
-  if (!panel || !list || !form || !input || !tpl) return;
+  if (!panel || !list || !form || !input) return;
   const send = form.querySelector<HTMLButtonElement>('.send')!;
 
   const history: Msg[] = [];
@@ -58,35 +57,12 @@ export function initChat(): void {
   const waButton = (label = 'Falar com um consultor') => {
     const a = document.createElement('a');
     a.className = 'btn btn-p';
-    a.href = whatsappUrl(SITE.waMessages.academia);
+    a.href = whatsappUrl(SITE.waMessages.assistente);
     a.target = '_blank';
     a.rel = 'noopener';
     a.dataset.wa = 'assistente';
     a.textContent = label;
     return a;
-  };
-
-  const showLead = () => {
-    const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
-    const go = node.querySelector<HTMLAnchorElement>('.wa-go')!;
-    const skip = node.querySelector<HTMLAnchorElement>('.skip')!;
-    const read = (n: string) => node.querySelector<HTMLInputElement>(`input[name="${n}"]`)!.value;
-    const update = () => { go.href = whatsappUrl(buildLeadMessage({ nome: read('nome'), empresa: read('empresa'), lideres: read('lideres') })); };
-    const consent = node.querySelector<HTMLInputElement>('input[name="consent"]')!;
-    // Só registra o lead com consentimento marcado; o link do WhatsApp segue normalmente nos dois casos.
-    go.addEventListener('click', () => {
-      const lead = { nome: read('nome').trim(), empresa: read('empresa').trim(), lideres: read('lideres').trim() };
-      if (!consent.checked || (!lead.nome && !lead.empresa && !lead.lideres)) return;
-      fetch('/api/lead', {
-        method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...lead, consent: true, conversationId: conversationId() }),
-      }).catch(() => {});
-    });
-    skip.href = whatsappUrl(SITE.waMessages.academia);
-    node.addEventListener('input', update);
-    update();
-    list.append(node);
-    scrollDown();
   };
 
   const setBusy = (b: boolean) => {
@@ -135,7 +111,8 @@ export function initChat(): void {
       if (!clean) throw new Error('resposta vazia');
       out.textContent = clean;
       history.push({ role: 'model', text: clean.slice(0, MAX_MODEL_CHARS) });
-      if (wantsLead) showLead();
+      // O WhatsApp só aparece quando o agente encaminha para o consultor, dentro da própria mensagem.
+      if (wantsLead) out.append(document.createElement('br'), waButton('Falar com um consultor no WhatsApp'));
     } catch {
       out.textContent = 'Desculpe, não consegui concluir a resposta agora, mas um consultor pode continuar com você pelo WhatsApp:';
       out.append(document.createElement('br'), waButton('Continuar no WhatsApp'));
