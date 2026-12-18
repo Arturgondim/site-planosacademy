@@ -23,29 +23,62 @@ function scripted(o: { intent?: string; verdicts?: Array<boolean | Error>; answe
 const clock = () => { let t = 1000; return () => (t += 500); };
 
 describe('runTurn', () => {
-  test('aluno gets the fixed answer without search or the main model', async () => {
+  test('aluno gets the fixed answer without a specialist or a review', async () => {
     const llm = scripted({ intent: 'aluno' });
-    const store = fakeStore();
-    const r = await runTurn({ llm, store }, history);
+    const r = await runTurn({ llm, store: fakeStore() }, history);
     expect(r).toMatchObject({ text: ALUNO_ANSWER, intent: 'aluno', agent: 'fixo', verdict: 'sem_revisao', attempts: 0, chunkIds: [] });
-    expect(llm.embed).not.toHaveBeenCalled();
-    expect(store.match).not.toHaveBeenCalled();
     expect(llm.text).not.toHaveBeenCalled();
+    expect(llm.json).toHaveBeenCalledTimes(1);
   });
 
-  test('fora_do_escopo gets the fixed answer without search', async () => {
-    const llm = scripted({ intent: 'fora_do_escopo' });
-    const store = fakeStore();
+  test('first question: the search starts with the visitor text without waiting for the router', async () => {
+    let routed = false;
+    const llm = scripted();
+    llm.json.mockImplementationOnce(async () => { await new Promise((r) => setTimeout(r, 20)); routed = true; return { data: { intent: 'atendimento', query: 'consulta' }, usage: usage('fast') }; });
+    let embeddedBeforeRoute: boolean | undefined;
+    llm.embed.mockImplementation(async () => { embeddedBeforeRoute = !routed; return [1]; });
+    const store = fakeStore({ match: vi.fn(async () => [chunk('k1', 'x', 'comercial'), chunk('a1', 'y')]) });
     const r = await runTurn({ llm, store }, history);
-    expect(r).toMatchObject({ text: OUT_OF_SCOPE_ANSWER, agent: 'fixo', verdict: 'sem_revisao' });
-    expect(store.match).not.toHaveBeenCalled();
+    expect(embeddedBeforeRoute).toBe(true);
+    expect(llm.embed).toHaveBeenCalledWith('Quanto custa a Academia?', undefined);
+    expect(store.match).toHaveBeenCalledWith([1], ['atendimento', 'comercial'], 12);
+    expect(r.chunkIds).toEqual(['a1']);
   });
 
-  test.each(['comercial', 'falar_com_pessoa'])('%s goes to the commercial agent and searches both collections', async (intent) => {
+  test('follow-up question: searches with the rewritten query after the router', async () => {
+    const llm = scripted({ intent: 'comercial' });
     const store = fakeStore();
-    const r = await runTurn({ llm: scripted({ intent }), store }, history);
+    const followUp = [...history, { role: 'model' as const, text: 'É sob medida.' }, { role: 'user' as const, text: 'e quanto custa?' }];
+    await runTurn({ llm, store }, followUp);
+    expect(llm.embed).toHaveBeenCalledWith('consulta', undefined);
     expect(store.match).toHaveBeenCalledWith(expect.anything(), ['comercial', 'atendimento'], 6);
+  });
+
+  test('records how long each stage took', async () => {
+    const r = await runTurn({ llm: scripted({ verdicts: [false, true] }), store: fakeStore() }, history);
+    expect(Object.keys(r.timings ?? {})).toEqual(['orquestrador', 'busca', 'especialista', 'guardiao']);
+    for (const v of Object.values(r.timings!)) expect(v).toBeGreaterThanOrEqual(0);
+  });
+
+  test('fora_do_escopo gets the fixed answer without a specialist or a review', async () => {
+    const llm = scripted({ intent: 'fora_do_escopo' });
+    const r = await runTurn({ llm, store: fakeStore() }, history);
+    expect(r).toMatchObject({ text: OUT_OF_SCOPE_ANSWER, agent: 'fixo', verdict: 'sem_revisao' });
+    expect(llm.text).not.toHaveBeenCalled();
+    expect(llm.json).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed early search does not matter when the answer is fixed', async () => {
+    const store = fakeStore({ match: vi.fn(async () => { throw new Error('paused'); }) });
+    const r = await runTurn({ llm: scripted({ intent: 'fora_do_escopo' }), store }, history);
+    expect(r.text).toBe(OUT_OF_SCOPE_ANSWER);
+  });
+
+  test.each(['comercial', 'falar_com_pessoa'])('%s goes to the commercial agent with chunks from both collections', async (intent) => {
+    const store = fakeStore({ match: vi.fn(async () => [chunk('k1', 'x', 'comercial'), chunk('a1', 'y')]) });
+    const r = await runTurn({ llm: scripted({ intent }), store }, history);
     expect(r.agent).toBe('comercial');
+    expect(r.chunkIds).toEqual(['k1', 'a1']);
   });
 
   test('approved on the first try returns the specialist answer with usage, chunk ids and latency', async () => {

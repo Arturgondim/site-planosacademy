@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { answer, collectionsFor, retrieve } from '../../../src/lib/agents/specialists';
+import { answer, collectionsFor, pickFor, retrieve, retrieveAll } from '../../../src/lib/agents/specialists';
 import { specialistInstructions } from '../../../src/lib/agents/prompts';
 import { chunk, fakeLlm, fakeStore, usage } from './fakes';
 
@@ -21,6 +21,22 @@ describe('retrieve', () => {
   });
 });
 
+describe('retrieveAll + pickFor (first question: search before the route is known)', () => {
+  test('retrieveAll embeds the text and matches 12 chunks across both collections', async () => {
+    const llm = fakeLlm({ embed: vi.fn(async () => [7]) });
+    const store = fakeStore({ match: vi.fn(async () => []) });
+    await retrieveAll(llm, store, 'pergunta do visitante');
+    expect(llm.embed).toHaveBeenCalledWith('pergunta do visitante', undefined);
+    expect(store.match).toHaveBeenCalledWith([7], ['atendimento', 'comercial'], 12);
+  });
+
+  test('pickFor keeps only the agent collections, in order, up to 6', () => {
+    const all = [chunk('c1', 'x', 'comercial'), ...Array.from({ length: 8 }, (_, i) => chunk(`a${i}`, 'y'))];
+    expect(pickFor(all, 'atendimento').map((c) => c.id)).toEqual(['a0', 'a1', 'a2', 'a3', 'a4', 'a5']);
+    expect(pickFor(all, 'comercial').map((c) => c.id)).toEqual(['c1', 'a0', 'a1', 'a2', 'a3', 'a4']);
+  });
+});
+
 describe('answer', () => {
   const history = Array.from({ length: 22 }, (_, i) => ({ role: i % 2 ? ('model' as const) : ('user' as const), text: `m${i}` }));
 
@@ -34,6 +50,16 @@ describe('answer', () => {
     expect(o.instructions).toBe(specialistInstructions('comercial', chunks, 'corrija'));
     expect(o.input).toEqual(history.slice(-20));
     expect(r).toEqual({ text: 'Resposta.', usage: usage('gpt-6.2-sol') });
+    expect(o.reasoning).toBeUndefined();
+  });
+
+  test('atendimento uses the fast model with low reasoning and room for it (1000 tokens)', async () => {
+    const llm = fakeLlm();
+    await answer(llm, 'atendimento', history, []);
+    const o = llm.text.mock.calls[0][0];
+    expect(o.model).toBe('gpt-6-luna');
+    expect(o.reasoning).toBe('low');
+    expect(o.maxTokens).toBe(1000);
   });
 
   test('rejects an empty answer', async () => {

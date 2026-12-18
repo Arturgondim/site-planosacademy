@@ -31,9 +31,9 @@ export function createOpenAiLlm(env: NodeJS.ProcessEnv = process.env): Llm {
   const embedModel = models(env).embed;
 
   return {
-    async text({ model, instructions, input, maxTokens, signal }) {
+    async text({ model, instructions, input, maxTokens, reasoning, signal }) {
       const r = await client.responses.create(
-        { model, instructions, input: toInput(input), max_output_tokens: maxTokens },
+        { model, instructions, input: toInput(input), max_output_tokens: maxTokens, ...(reasoning ? { reasoning: { effort: reasoning } } : {}) },
         { signal },
       );
       ensureComplete(r);

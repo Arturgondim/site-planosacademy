@@ -22,6 +22,18 @@ function conversationId(): string {
   }
 }
 
+// Acorda o servidor quando o visitante abre o chat: enquanto ele digita, a função sobe e as conexões abrem.
+const WARM_EVERY_MS = 4 * 60_000;
+let lastWarm = 0;
+function warmUp(): void {
+  if (Date.now() - lastWarm < WARM_EVERY_MS) return;
+  lastWarm = Date.now();
+  fetch('/api/warm', { method: 'GET', cache: 'no-store' }).catch(() => {});
+}
+
+// Mensagens mostradas enquanto a resposta não chega (a resposta leva alguns segundos: busca, redação e revisão).
+const PROGRESS: Array<[number, string]> = [[2500, 'Consultando a base da Planos…'], [10_000, 'Só mais um instante…']];
+
 export function initChat(): void {
   const panel = document.getElementById('chat-panel');
   const list = document.getElementById('chat-list');
@@ -94,7 +106,11 @@ export function initChat(): void {
     history.push({ role: 'user', text: q });
     setBusy(true);
     const out = bubble('model');
-    out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span>';
+    out.innerHTML = '<span class="typing" aria-label="digitando"><i></i><i></i><i></i></span><span class="progress"></span>';
+    const timers = PROGRESS.map(([ms, label]) => setTimeout(() => {
+      const p = out.querySelector('.progress');
+      if (p) p.textContent = label;
+    }, ms));
 
     try {
       const res = await fetch('/api/chat', {
@@ -128,10 +144,11 @@ export function initChat(): void {
       history.push({ role: 'model', text: clean.slice(0, MAX_MODEL_CHARS) });
       if (wantsLead) showLead();
     } catch {
-      out.textContent = 'Não consegui responder agora. Fale direto com um consultor:';
-      out.append(document.createElement('br'), waButton());
+      out.textContent = 'Desculpe, não consegui concluir a resposta agora, mas um consultor pode continuar com você pelo WhatsApp:';
+      out.append(document.createElement('br'), waButton('Continuar no WhatsApp'));
       history.pop();
     } finally {
+      timers.forEach(clearTimeout);
       setBusy(false);
       scrollDown();
     }
@@ -139,6 +156,7 @@ export function initChat(): void {
 
   const open = (question?: string) => {
     panel.hidden = false;
+    warmUp();
     document.dispatchEvent(new CustomEvent('pa:chat-open'));
     if (question) ask(question);
     else input.focus();

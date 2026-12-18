@@ -87,6 +87,14 @@ describe('createOpenAiLlm', () => {
     expect(calls.responses[1].body).not.toHaveProperty('reasoning');
   });
 
+  test('text() sends the reasoning effort when given and omits it otherwise', async () => {
+    const llm = createOpenAiLlm(env);
+    await llm.text({ model: 'm', instructions: 'I', input: 'x', maxTokens: 10, reasoning: 'low' });
+    await llm.text({ model: 'm', instructions: 'I', input: 'x', maxTokens: 10 });
+    expect(calls.responses[0].body.reasoning).toEqual({ effort: 'low' });
+    expect(calls.responses[1].body).not.toHaveProperty('reasoning');
+  });
+
   test('json() rejects when the model returns invalid JSON', async () => {
     calls.outputText = 'não é json';
     const llm = createOpenAiLlm(env);
